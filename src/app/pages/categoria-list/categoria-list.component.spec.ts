@@ -1,3 +1,4 @@
+import { PlatformLocation } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideHttpClient } from '@angular/common/http';
@@ -7,7 +8,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 
 import { CategoriaListComponent } from './categoria-list.component';
+import { ADSENSE_SLOTS } from '../../core/constants/adsense';
 import { LocationStateService } from '../../core/services/location-state.service';
+import { environment } from '../../../environments/environment';
 
 describe('CategoriaListComponent', () => {
   let component: CategoriaListComponent;
@@ -156,6 +159,74 @@ describe('CategoriaListComponent', () => {
       },
     });
     httpMock.match(() => true).forEach((req) => req.flush([]));
+  });
+
+  it('places category ads above the list, after the 3rd and 7th companies, below pagination, and after popular categories', async () => {
+    const previousClient = environment.adsenseClient;
+    const previousSite = environment.siteUrl;
+    environment.adsenseClient = 'ca-pub-test';
+    environment.siteUrl = 'https://www.grandesmarcaspe.com.br';
+    spyOnProperty(TestBed.inject(PlatformLocation), 'hostname', 'get').and.returnValue(
+      'www.grandesmarcaspe.com.br',
+    );
+
+    try {
+      await router.navigateByUrl('/c/academias/pe');
+      fixture.detectChanges();
+
+      httpMock.expectOne('/c/academias/pe').flush({
+        data: Array.from({ length: 8 }, (_, index) => ({
+          id: index + 1,
+          slug: `empresa-${index + 1}`,
+          nome: `Empresa ${index + 1}`,
+          slogan: null,
+          avaliacao: 0,
+          categoria: { id: 1, nome: 'Academias', slug: 'academias' },
+          plano: null,
+          endereco: null,
+          imagemPrincipal: null,
+        })),
+        meta: {
+          page: 1,
+          perPage: 15,
+          total: 16,
+          totalPages: 2,
+          filters: { categoria: 'academias', uf: 'pe', cidade: null, bairro: null },
+        },
+      });
+      flushCategoriasPopulares();
+      fixture.detectChanges();
+
+      const slots = [...fixture.nativeElement.querySelectorAll('ins.adsbygoogle')].map(
+        (ins: Element) => ins.getAttribute('data-ad-slot'),
+      );
+      expect(slots).toEqual([
+        ADSENSE_SLOTS.categorias01,
+        ADSENSE_SLOTS.categorias02,
+        ADSENSE_SLOTS.categorias03,
+        ADSENSE_SLOTS.categorias04,
+        ADSENSE_SLOTS.categorias05,
+      ]);
+
+      const cards = [...fixture.nativeElement.querySelectorAll('app-empreendimento')];
+      const adAfterThird = cards[2].parentElement?.nextElementSibling?.querySelector('ins.adsbygoogle');
+      const adAfterSeventh = cards[6].parentElement?.nextElementSibling?.querySelector('ins.adsbygoogle');
+      expect(adAfterThird?.getAttribute('data-ad-slot')).toBe(ADSENSE_SLOTS.categorias02);
+      expect(adAfterSeventh?.getAttribute('data-ad-slot')).toBe(ADSENSE_SLOTS.categorias03);
+
+      const pagination = fixture.nativeElement.querySelector('nav[aria-label="Paginação"]');
+      expect(pagination?.nextElementSibling?.querySelector('ins.adsbygoogle')?.getAttribute('data-ad-slot')).toBe(
+        ADSENSE_SLOTS.categorias04,
+      );
+
+      const popular = fixture.nativeElement.querySelector('app-categorias-populares');
+      expect(popular?.nextElementSibling?.querySelector('ins.adsbygoogle')?.getAttribute('data-ad-slot')).toBe(
+        ADSENSE_SLOTS.categorias05,
+      );
+    } finally {
+      environment.adsenseClient = previousClient;
+      environment.siteUrl = previousSite;
+    }
   });
 
   it('buildListRoute should keep page in queryParams, not path commands', () => {

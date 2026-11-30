@@ -49,20 +49,47 @@
       </div>
 
       @if (result.data.length) {
-        <app-ad-slot [slot]="adSlots.categorias" [width]="320" [height]="100" />
+        <app-ad-slot
+          [slot]="adSlots.categorias01"
+          format="horizontal"
+          [height]="280"
+          [minHeight]="100"
+        />
       }
 
 
 
       <div class="row">
 
-        @for (cliente of result.data; track cliente.id) {
+        @for (cliente of result.data; track cliente.id; let index = $index) {
 
           <div class="col-sm-4 col-xs-12">
 
             <app-empreendimento [cliente]="cliente"></app-empreendimento>
 
           </div>
+
+          @if (index === 2) {
+            <div class="col-12">
+              <app-ad-slot
+                [slot]="adSlots.categorias02"
+                format="rectangle"
+                [height]="280"
+                [minHeight]="280"
+              />
+            </div>
+          }
+
+          @if (index === 6) {
+            <div class="col-12">
+              <app-ad-slot
+                [slot]="adSlots.categorias03"
+                format="rectangle"
+                [height]="280"
+                [minHeight]="280"
+              />
+            </div>
+          }
 
         } @empty {
 
@@ -131,6 +158,15 @@
 
       }
 
+      @if (result.data.length) {
+        <app-ad-slot
+          [slot]="adSlots.categorias04"
+          format="rectangle"
+          [height]="280"
+          [minHeight]="280"
+        />
+      }
+
     }
 
   </div>
@@ -145,7 +181,12 @@
 
 @if (listagem()) {
   <div class="container">
-    <app-ad-slot [slot]="adSlots.categoria3" [width]="250" [height]="250" />
+    <app-ad-slot
+      [slot]="adSlots.categorias05"
+      format="rectangle"
+      [height]="280"
+      [minHeight]="280"
+    />
   </div>
 }
 
