@@ -1,7 +1,15 @@
 /** Fixed AdSense units. Automatic ads are not used. */
 export const ADSENSE_SLOTS = {
-  /** Guiadosestadoshome2 — home, after Mais Acessados, 468x60 */
+  /** Guiadosestadoshome2 — home, under the Mais Acessados heading, 468x60 */
   homeBanner: '1602418455',
+  /** GrandesMarcasPE_Home_01 — home, before Mais Acessados, horizontal */
+  home01: '8685641276',
+  /** GrandesMarcasPE_Home_02 — home, between Mais Acessados (after the 3rd) */
+  home02: '1618951309',
+  /** GrandesMarcasPE_Home_03 — home, after Mais Acessados */
+  home03: '1120257853',
+  /** GrandesMarcasPE_Home_04 — home, after Anuncie seu negócio */
+  home04: '3882026256',
   /** Home 3 Rodapé — home, before Categorias mais populares, responsive */
   homeRodape: '2051495917',
   /** GuiadosEstadoscategorias — listings (lugares, busca), 320x100 */
