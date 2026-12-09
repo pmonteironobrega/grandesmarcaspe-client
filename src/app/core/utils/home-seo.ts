@@ -2,6 +2,7 @@ import type { PageSeo } from '../services/seo.service';
 import { SITE_TITLE_BRAND } from './cliente-page-title';
 
 export const HOME_TITLE = `${SITE_TITLE_BRAND} | Guia de Empresas e Profissionais de Pernambuco`;
+export const HOME_H1 = 'Grandes Marcas PE: guia de estabelecimentos de Pernambuco';
 export const HOME_DESCRIPTION =
   'Há 17 anos conectando pessoas a empresas de Pernambuco. Encontre endereços, telefones, mapa e avaliações de restaurantes, farmácias, clínicas e mais.';
 

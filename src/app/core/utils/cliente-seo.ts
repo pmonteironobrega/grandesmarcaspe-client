@@ -50,6 +50,7 @@ export function buildClienteMetaDescription(detail: ClienteDetail): string {
 export function buildClienteSeoPayload(
   context: ClienteSeoContext,
   detail: ClienteDetail,
+  ratingCount?: number | null,
 ): ClienteSeoPayload {
   const title = buildClientePageTitle(detail);
   const description = buildClienteMetaDescription(detail);
@@ -62,12 +63,17 @@ export function buildClienteSeoPayload(
     canonicalUrl,
     imageUrl,
     jsonLd: [
-      buildClienteLocalBusinessJsonLd(context, detail, {
-        title,
-        description,
-        canonicalUrl,
-        imageUrl,
-      }),
+      buildClienteLocalBusinessJsonLd(
+        context,
+        detail,
+        {
+          title,
+          description,
+          canonicalUrl,
+          imageUrl,
+        },
+        ratingCount,
+      ),
       buildClienteBreadcrumbJsonLd(context.siteUrl, detail, canonicalUrl),
     ],
   };
@@ -161,6 +167,7 @@ function buildClienteLocalBusinessJsonLd(
   context: ClienteSeoContext,
   detail: ClienteDetail,
   seo: Pick<ClienteSeoPayload, 'title' | 'description' | 'canonicalUrl' | 'imageUrl'>,
+  ratingCount?: number | null,
 ): Record<string, unknown> {
   const endereco = detail.endereco;
   const streetAddress = [endereco.logradouro, endereco.numero]
@@ -191,7 +198,6 @@ function buildClienteLocalBusinessJsonLd(
   }
 
   if (detail.categoria?.nome) {
-    schema['@type'] = ['LocalBusiness', 'ProfessionalService'];
     schema['category'] = capitalizeWords(detail.categoria.nome);
   }
 
@@ -208,13 +214,9 @@ function buildClienteLocalBusinessJsonLd(
     schema['sameAs'] = [detail.site];
   }
 
-  if (detail.avaliacao > 0) {
-    schema['aggregateRating'] = {
-      '@type': 'AggregateRating',
-      ratingValue: detail.avaliacao,
-      bestRating: 5,
-      worstRating: 1,
-    };
+  const aggregateRating = buildAggregateRating(detail, ratingCount);
+  if (aggregateRating) {
+    schema['aggregateRating'] = aggregateRating;
   }
 
   if (context.siteUrl) {
@@ -226,6 +228,24 @@ function buildClienteLocalBusinessJsonLd(
   }
 
   return schema;
+}
+
+/** Google drops AggregateRating that has no ratingCount. */
+function buildAggregateRating(
+  detail: ClienteDetail,
+  ratingCount?: number | null,
+): Record<string, unknown> | null {
+  if (!ratingCount || ratingCount <= 0 || detail.avaliacao <= 0) {
+    return null;
+  }
+
+  return {
+    '@type': 'AggregateRating',
+    ratingValue: detail.avaliacao,
+    ratingCount,
+    bestRating: 5,
+    worstRating: 1,
+  };
 }
 
 function formatSchemaTelephone(ddd?: string, telefone?: string): string | null {

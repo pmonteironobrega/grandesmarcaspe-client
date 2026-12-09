@@ -45,4 +45,30 @@ describe('EmpreendimentoCardComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('links the name to the detail page and the category to its listing', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const detailLinks = [...root.querySelectorAll('a.link-empreendimento')].map((link) =>
+      link.getAttribute('href'),
+    );
+
+    expect(detailLinks.length).toBe(2);
+    expect(detailLinks[0]).toContain('/r/academia-teste/');
+    expect(root.querySelector('h2.empreendimento-nome')?.textContent).toContain('Academia Teste');
+
+    const categoria = root.querySelector('a.badge');
+    expect(categoria?.getAttribute('href')).toBe('/c/academias/recife/boa-viagem/pe');
+    expect(categoria?.textContent).toContain('Academias');
+    expect(categoria?.getAttribute('title')).toBe('Academias em Boa Viagem, Recife - PE');
+  });
+
+  it('uses an h3 when the card sits under a section heading', () => {
+    component.headingLevel = 'h3';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('h3.empreendimento-nome')?.textContent).toContain(
+      'Academia Teste',
+    );
+    expect(fixture.nativeElement.querySelector('h2')).toBeNull();
+  });
 });

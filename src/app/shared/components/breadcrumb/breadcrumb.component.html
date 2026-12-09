@@ -1,53 +1,31 @@
-<section
+<nav
   class="section-breadcrumb gradient"
   [class.section-breadcrumb--sticky]="sticky"
+  aria-label="Trilha"
 >
-
   <div class="container">
-
-    <div class="row">
-
-      <div class="col">
-
+    <ol class="breadcrumb-trail">
+      <li class="breadcrumb-trail__item">
         <a [routerLink]="['/']"><span class="cl-wt badge badge-pill d-inline-block badge-bread animate">Início</span></a>
+      </li>
 
-        @for (item of config; track $index) {
+      @for (item of config; track $index) {
+        <li class="breadcrumb-trail__item">
+          <span><img src="/img/breadcrumb.svg" alt="" width="14" height="14" class="icon-bread"></span>
 
-          <div class="d-inline-block uk-vertical-align-middle">
-
-            <span><img src="/img/breadcrumb.svg" alt="" width="14" height="14" class="icon-bread"></span>
-
-            @if (isListRoute(item.router)) {
-
-              <a [routerLink]="item.router.commands" [queryParams]="item.router.queryParams">
-
-                <span class="cl-wt badge badge-pill d-inline-block badge-bread animate">{{ item.page }}</span>
-
-              </a>
-
-            } @else if (item.router) {
-
-              <a [routerLink]="item.router">
-
-                <span class="cl-wt badge badge-pill d-inline-block badge-bread animate">{{ item.page }}</span>
-
-              </a>
-
-            } @else {
-
-              <span class="cl-wt badge badge-pill d-inline-block badge-bread">{{ item.page }}</span>
-
-            }
-
-          </div>
-
-        }
-
-      </div>
-
-    </div>
-
+          @if (isListRoute(item.router)) {
+            <a [routerLink]="item.router.commands" [queryParams]="item.router.queryParams">
+              <span class="cl-wt badge badge-pill d-inline-block badge-bread animate">{{ item.page }}</span>
+            </a>
+          } @else if (item.router) {
+            <a [routerLink]="item.router">
+              <span class="cl-wt badge badge-pill d-inline-block badge-bread animate">{{ item.page }}</span>
+            </a>
+          } @else {
+            <span class="cl-wt badge badge-pill d-inline-block badge-bread">{{ item.page }}</span>
+          }
+        </li>
+      }
+    </ol>
   </div>
-
-</section>
-
+</nav>

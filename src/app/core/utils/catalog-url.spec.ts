@@ -3,6 +3,7 @@ import {
   buildListRouteFromFilters,
   buildListUrlFromFilters,
   nextClienteMarcaFallbackUrl,
+  catalogUfFromUrl,
   parseListFiltersFromLegacyPath,
   resolveClienteImageUrl,
   resolveImageUrl,
@@ -114,6 +115,21 @@ describe('catalog-url', () => {
 
     it('rejects a numeric tail from legacy pagination', () => {
       expect(parseListFiltersFromLegacyPath('c/academias/pe/10')).toBeNull();
+    });
+  });
+
+  describe('catalogUfFromUrl', () => {
+    it('reads the UF from listing, detail, lugares and search URLs', () => {
+      expect(catalogUfFromUrl('/c/academias/recife/boa-viagem/pe?page=2')).toBe('pe');
+      expect(catalogUfFromUrl('/r/academia-teste/recife/boa-viagem/sp')).toBe('sp');
+      expect(catalogUfFromUrl('/r/lugares/recife/pe')).toBe('pe');
+      expect(catalogUfFromUrl('/busca?q=academia&uf=rj')).toBe('rj');
+    });
+
+    it('returns null when the URL has no place', () => {
+      expect(catalogUfFromUrl('/')).toBeNull();
+      expect(catalogUfFromUrl('/sobre')).toBeNull();
+      expect(catalogUfFromUrl('/c/academias/pe/10')).toBeNull();
     });
   });
 

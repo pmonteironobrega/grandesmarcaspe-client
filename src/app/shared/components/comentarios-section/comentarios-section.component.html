@@ -1,9 +1,9 @@
 <div class="section-comentarios mt-5">
-  <h4 class="font-weight-bold mb-3">Comentários</h4>
+  <h2 class="h4 font-weight-bold mb-3">Comentários</h2>
 
   @if (isAuthenticated()) {
     <div class="comentario-form card-rounded mb-4">
-      <h5 class="font-weight-bold mb-3">Deixe seu comentário</h5>
+      <h3 class="h5 font-weight-bold mb-3">Deixe seu comentário</h3>
 
       @if (errorMessage()) {
         <app-ui-alert class="mb-3" type="error" (dismissed)="errorMessage.set('')">{{ errorMessage() }}</app-ui-alert>

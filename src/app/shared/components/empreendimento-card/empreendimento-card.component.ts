@@ -12,6 +12,7 @@ import {
   resolveClienteImageUrl,
   withClienteImageWidth,
 } from '../../../core/utils/catalog-url';
+import { buildClienteListagemLinks } from '../../../core/utils/cliente-listagem-links';
 import { environment } from '../../../../environments/environment';
 
 
@@ -34,6 +35,9 @@ export class EmpreendimentoCardComponent {
 
   @Input({ required: true }) cliente!: ClienteListItem;
 
+  /** h2 on a listing under the page H1. h3 when the card sits under a section H2. */
+  @Input() headingLevel: 'h2' | 'h3' = 'h2';
+
   @Input() totalAvaliacoes?: number;
 
   @Input() telefone?: string | null;
@@ -48,6 +52,12 @@ export class EmpreendimentoCardComponent {
 
     return buildClienteDetailUrlFromListItem(this.cliente);
 
+  }
+
+  /** Most specific listing that contains this card: bairro, then cidade, then UF. */
+  categoriaLink(): { url: string; label: string } | null {
+    const links = buildClienteListagemLinks(this.cliente);
+    return links.bairro ?? links.cidade ?? links.uf;
   }
 
 

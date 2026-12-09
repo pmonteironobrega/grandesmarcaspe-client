@@ -1,31 +1,33 @@
 @use '../../../../../public/variables/variables.scss' as *;
 
-.link-empreendimento {
-  &:hover {
-    text-decoration: none;
+.link-empreendimento:hover {
+  text-decoration: none;
+}
 
-    h4, p {
+.empreendimento {
+  padding-bottom: 10px;
+  border-radius: 25px;
+
+  &:hover {
+    background-color: #f2f2f2;
+    padding: 10px;
+
+    .empreendimento-nome,
+    p {
       color: $cinza;
     }
-    span.badge {
+
+    .badge {
       background-color: $cinza;
       color: #fff;
     }
-    span.nota {
+
+    .nota {
       color: $cinza !important;
 
       small {
         color: $cinza !important;
       }
     }
-  }
-}
-
-.empreendimento {
-  padding-bottom: 10px;
-  border-radius: 25px;
-  &:hover {
-    background-color: #f2f2f2;
-    padding: 10px;
   }
 }

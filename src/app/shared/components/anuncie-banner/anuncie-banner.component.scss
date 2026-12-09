@@ -1,7 +1,7 @@
 @use '../../../../../public/variables/variables.scss' as *;
 
 .section-anuncie {
-  h5 {
+  .anuncie-cta {
     color: #fff;
   }
 }
@@ -10,6 +10,7 @@
   cursor: pointer;
   border: 1px solid #fff;
   color: #fff;
+  text-decoration: none;
 
   &:hover {
     background-color: #fff;

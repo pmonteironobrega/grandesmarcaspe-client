@@ -25,10 +25,10 @@
     } @else if (listagem(); as result) {
       <div class="row mb-4">
         <div class="col">
-          <h2 class="font-weight-bold cl-bc">
+          <h1 class="h2 font-weight-bold cl-bc">
             Resultados para &ldquo;{{ result.meta.filters.q }}&rdquo;
             <small class="text-uppercase">/ {{ result.meta.filters.uf }}</small>
-          </h2>
+          </h1>
           <p class="cl-cz">{{ result.meta.total }} resultados</p>
         </div>
       </div>
@@ -45,9 +45,9 @@
             <section class="busca-categoria-group mb-5">
               <div class="row align-items-center mb-3">
                 <div class="col">
-                  <h3 class="busca-categoria-group__title font-weight-bold cl-bc mb-0">
+                  <h2 class="busca-categoria-group__title font-weight-bold cl-bc mb-0">
                     {{ formatCategoriaNome(group.categoria.nome) }}
-                  </h3>
+                  </h2>
                   <p class="cl-cz mb-0">{{ group.total }} resultados</p>
                 </div>
                 @if (group.total > group.data.length) {
@@ -65,7 +65,7 @@
               <div class="row">
                 @for (cliente of group.data; track cliente.id) {
                   <div class="col-sm-4 col-xs-12">
-                    <app-empreendimento [cliente]="cliente"></app-empreendimento>
+                    <app-empreendimento [cliente]="cliente" headingLevel="h3"></app-empreendimento>
                   </div>
                 }
               </div>

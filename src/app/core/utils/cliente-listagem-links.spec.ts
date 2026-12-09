@@ -1,5 +1,5 @@
 import { ClienteDetail } from '../models/cliente-detail.model';
-import { buildClienteListagemLinks } from './cliente-listagem-links';
+import { buildClienteListagemLinks, buildClienteLugarLinha } from './cliente-listagem-links';
 
 function buildDetail(endereco: Partial<ClienteDetail['endereco']> = {}): ClienteDetail {
   return {
@@ -68,5 +68,18 @@ describe('buildClienteListagemLinks', () => {
     const detail = { ...buildDetail(), categoria: null };
 
     expect(buildClienteListagemLinks(detail)).toEqual({ uf: null, cidade: null, bairro: null });
+  });
+
+  it('uses the most specific place in the visible line', () => {
+    expect(buildClienteLugarLinha(buildDetail())).toBe(
+      'Padarias e Confeitarias em Bairro do Exemplo, Cidade Exemplo',
+    );
+    expect(buildClienteLugarLinha(buildDetail({ bairro: null }))).toBe(
+      'Padarias e Confeitarias em Cidade Exemplo',
+    );
+    expect(buildClienteLugarLinha(buildDetail({ cidade: null, bairro: null }))).toBe(
+      'Padarias e Confeitarias em Pernambuco',
+    );
+    expect(buildClienteLugarLinha({ ...buildDetail(), categoria: null })).toBe('');
   });
 });

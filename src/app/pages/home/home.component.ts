@@ -6,7 +6,7 @@ import { CatalogService } from '../../core/services/catalog.service';
 import { LocationStateService } from '../../core/services/location-state.service';
 import { RouteTransitionService } from '../../core/services/route-transition.service';
 import { SeoService } from '../../core/services/seo.service';
-import { buildHomeSeo } from '../../core/utils/home-seo';
+import { buildHomeSeo, HOME_DESCRIPTION, HOME_H1 } from '../../core/utils/home-seo';
 import { environment } from '../../../environments/environment';
 
 import { ClienteListItem } from '../../core/models/cliente-list-item.model';
@@ -54,6 +54,8 @@ export class HomeComponent {
   private routeTransition = inject(RouteTransitionService);
 
   readonly adSlots = ADSENSE_SLOTS;
+  readonly homeHeading = HOME_H1;
+  readonly homeIntro = HOME_DESCRIPTION;
 
 
   clientes = signal<ClienteListItem[] | null>(null);

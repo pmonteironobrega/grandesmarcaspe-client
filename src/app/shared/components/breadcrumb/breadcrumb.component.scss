@@ -1,5 +1,19 @@
 @use '../../../../../public/variables/variables.scss' as *;
 
+.breadcrumb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.breadcrumb-trail__item {
+  display: inline-flex;
+  align-items: center;
+}
+
 .section-breadcrumb {
   padding: 0.5rem 0;
 

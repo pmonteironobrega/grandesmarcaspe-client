@@ -75,9 +75,22 @@ describe('cliente SEO helpers', () => {
     expect(payload.canonicalUrl).toContain('/r/academia-corpo-e-energia/recife/boa-viagem/pe');
     expect(payload.imageUrl).toContain('/clientes/1/marca.jpg');
     const [business] = payload.jsonLd;
-    expect(business['@type']).toEqual(['LocalBusiness', 'ProfessionalService']);
+    expect(business['@type']).toBe('LocalBusiness');
+    expect(business['category']).toBe('Academias');
     expect(business['telephone']).toBe('+5581999999999');
-    expect(business['aggregateRating']).toEqual(jasmine.objectContaining({ ratingValue: 4 }));
+    expect(business['aggregateRating']).toBeUndefined();
+  });
+
+  it('should include aggregateRating only when the review count is known', () => {
+    const [business] = buildClienteSeoPayload(seoContext, buildDetail(), 12).jsonLd;
+
+    expect(business['aggregateRating']).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 4,
+      ratingCount: 12,
+      bestRating: 5,
+      worstRating: 1,
+    });
   });
 
   it('should include geo coordinates when precision is at street level or better', () => {
