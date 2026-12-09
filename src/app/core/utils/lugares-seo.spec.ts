@@ -29,6 +29,7 @@ describe('buildLugaresSeoPayload', () => {
     expect(seo.title).toContain('Estabelecimentos em Bairro Exemplo, Cidade Exemplo - PE |');
     expect(seo.canonicalUrl).toBe('https://site.example/r/lugares/cidade-exemplo/bairro-exemplo/pe');
     expect(seo.robots).toBe('index, follow');
+    expect(seo.intro).toContain('30 estabelecimentos em Bairro Exemplo, Cidade Exemplo - PE');
     expect(seo.description).toContain('Academias, Padarias');
 
     const breadcrumb = seo.jsonLd[0] as { itemListElement: { item: string }[] };

@@ -71,6 +71,10 @@
 
       </div>
 
+      @if (lugarLinha(); as linha) {
+        <h2 class="h4 font-weight-bold cl-bc mt-2 mb-0">{{ linha }}</h2>
+      }
+
 
 
       <div class="row mt-4">
@@ -89,7 +93,7 @@
 
             <div class="col align-self-center">
 
-              <p class="cl-cz">{{ formatEndereco(detail) }}</p>
+              <address class="cl-cz">{{ formatEndereco(detail) }}</address>
 
             </div>
 
@@ -156,7 +160,7 @@
 
               <div class="col">
 
-                <h4 class="font-weight-bold">Localização</h4>
+                <h2 class="h4 font-weight-bold">Localização</h2>
 
                 <app-cliente-mapa [endereco]="detail.endereco" />
 
@@ -187,7 +191,7 @@
 
             <div class="mais-informacoes">
 
-              <h4 class="font-weight-bold">Mais informações</h4>
+              <h2 class="h4 font-weight-bold">Mais informações</h2>
 
               @if (detail.descricao?.trim()) {
 
@@ -211,7 +215,7 @@
 
             <div class="links-importantes mt-4">
 
-              <h4 class="font-weight-bold">Links importantes</h4>
+              <h2 class="h4 font-weight-bold">Links importantes</h2>
 
               @for (rede of buildSocialLinks(detail.site); track rede.url) {
                 <a [href]="rede.url" target="_blank" rel="noopener noreferrer">
@@ -230,7 +234,7 @@
 
             <div class="tags mt-4">
 
-              <h4 class="font-weight-bold">Tags</h4>
+              <h2 class="h4 font-weight-bold">Tags</h2>
 
               @for (tag of detail.tags; track tag.id) {
 
@@ -260,9 +264,9 @@
             <div class="col">
 
               @let cidadeRelacionados = listagemLinks().cidade;
-              <h4 class="font-weight-bold">
+              <h2 class="h4 font-weight-bold">
                 Mais {{ detail.categoria?.nome }}@if (cidadeRelacionados) { em {{ cidadeRelacionados.page }}}
-              </h4>
+              </h2>
 
             </div>
 
@@ -274,7 +278,7 @@
 
               <div class="col-6 col-sm-4">
 
-                <app-empreendimento [cliente]="item"></app-empreendimento>
+                <app-empreendimento [cliente]="item" headingLevel="h3"></app-empreendimento>
 
               </div>
 
@@ -288,7 +292,7 @@
 
       @if (vejaTambem().length) {
         <nav class="section-veja-tambem mt-4" aria-label="Listagens relacionadas">
-          <h4 class="font-weight-bold">Veja também</h4>
+          <h2 class="h4 font-weight-bold">Veja também</h2>
           <ul class="list-unstyled mb-0">
             @for (link of vejaTambem(); track link.url) {
               <li class="mt-2">

@@ -21,6 +21,17 @@ describe('BreadcrumbComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('renders the trail as a navigation list', () => {
+    component.config = [{ page: 'Academias', router: '/c/academias/pe' }];
+    fixture.detectChanges();
+
+    const nav = fixture.nativeElement.querySelector('nav[aria-label="Trilha"]');
+    const items = nav?.querySelectorAll('ol.breadcrumb-trail > li');
+    expect(items?.length).toBe(2);
+    expect(items?.[0].textContent).toContain('Início');
+    expect(items?.[1].textContent).toContain('Academias');
+  });
+
   it('should apply sticky class when sticky is true', () => {
     component.sticky = true;
     fixture.detectChanges();

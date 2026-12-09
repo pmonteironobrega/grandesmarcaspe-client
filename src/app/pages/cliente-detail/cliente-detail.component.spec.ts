@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideHttpClient } from '@angular/common/http';
 
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
@@ -78,7 +78,7 @@ describe('ClienteDetailComponent UF do header', () => {
     dataCadastro: null,
     avaliacao: 0,
     cartaoDesconto: null,
-    categoria: null,
+    categoria: { id: 3, nome: 'academias', slug: 'academias' },
     plano: null,
     endereco,
     enderecos: [endereco],
@@ -129,11 +129,18 @@ describe('ClienteDetailComponent UF do header', () => {
     const locationState = TestBed.inject(LocationStateService);
     expect(locationState.uf()).toBe('PE');
 
+    const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ClienteDetailComponent);
     fixture.detectChanges();
+    http.match((request) => request.url.includes('/avaliacoes/resumo')).forEach((request) => {
+      request.flush({ media: 0, total: 0, distribuicao: {} });
+    });
 
     expect(locationState.uf()).toBe('SP');
     expect(localStorage.getItem('gmpe-uf')).toBe('SP');
+
+    const lugar = fixture.nativeElement.querySelector('h2');
+    expect(lugar?.textContent?.trim()).toBe('Academias em Bairro Exemplo, Cidade Exemplo');
   });
 });
 

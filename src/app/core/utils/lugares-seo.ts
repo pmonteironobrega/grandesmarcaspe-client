@@ -42,9 +42,7 @@ export function buildLugaresSeoPayload(
     .slice(0, 3)
     .map((categoria) => capitalizeWords(categoria.nome))
     .join(', ');
-  const description = truncate(
-    `${estabelecimentos} em ${names.location}${categoriasTop ? `: ${categoriasTop} e mais` : ''}, com endereço, telefone e avaliações no Grandes Marcas PE.${meta.page >= 2 ? ` Página ${meta.page}.` : ''}`,
-  );
+  const intro = `${estabelecimentos} em ${names.location}${categoriasTop ? `: ${categoriasTop} e mais` : ''}, com endereço, telefone e avaliações no Grandes Marcas PE.${meta.page >= 2 ? ` Página ${meta.page}.` : ''}`;
 
   const crumbs = [
     { name: 'Início', url: `${base}/` },
@@ -64,8 +62,10 @@ export function buildLugaresSeoPayload(
 
   return {
     heading,
+    lugarHeading: '',
+    intro,
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
-    description,
+    description: truncate(intro),
     canonicalUrl,
     robots: meta.total > 0 ? 'index, follow' : 'noindex, follow',
     jsonLd: [

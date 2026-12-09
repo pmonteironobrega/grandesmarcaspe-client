@@ -1,70 +1,64 @@
-@if (detailUrl(); as url) {
+<div class="empreendimento d-block mb-3" [class.animate]="!!detailUrl()">
+  @if (detailUrl(); as url) {
+    <a [routerLink]="url" class="link-empreendimento">
+      <ng-container [ngTemplateOutlet]="thumb" />
+      <ng-container [ngTemplateOutlet]="nome" />
+    </a>
+  } @else {
+    <ng-container [ngTemplateOutlet]="thumb" />
+    <ng-container [ngTemplateOutlet]="nome" />
+  }
 
-  <a [routerLink]="url" class="link-empreendimento">
+  @if (detailUrl()) {
+    <div class="info-emp pb-1">
+      @if (categoriaLink(); as categoria) {
+        <a
+          [routerLink]="categoria.url"
+          class="badge badge-pill bg-le cl-wt pb-1 animate text-decoration-none"
+          [attr.title]="categoria.label"
+        >{{ cliente.categoria?.nome }}</a>
+      } @else if (cliente.categoria) {
+        <span class="badge badge-pill bg-le cl-wt pb-1 animate">{{ cliente.categoria.nome }}</span>
+      }
 
-    <div class="empreendimento d-block mb-3 animate">
+      @if (cliente.avaliacao > 0) {
+        <span class="nota cl-lc ml-3">
+          <strong class="pr-1">{{ cliente.avaliacao }}</strong>
+          @if (totalAvaliacoes && totalAvaliacoes > 0) {
+            <small class="cl-lc">{{ totalAvaliacoes }} avaliação{{ totalAvaliacoes === 1 ? '' : 'ões' }}</small>
+          }
+        </span>
+      }
+    </div>
+  }
 
-      <div class="listing-thumbnail card-rounded pb-2">
-        <img
-          [src]="imageUrl()"
-          [alt]="cliente.nome"
-          width="400"
-          height="220"
-          class="listing-thumbnail__img"
-          loading="lazy"
-          (error)="onImageError($event)"
-        >
-      </div>
-
-      <h4 class="font-weight-bold cl-le animate">{{ cliente.nome }}</h4>
-
-      <div class="info-emp pb-1">
-
-        @if (cliente.categoria) {
-
-          <span class="badge badge-pill bg-le cl-wt pb-1 animate">{{ cliente.categoria.nome }}</span>
-
-        }
-
-        @if (cliente.avaliacao > 0) {
-          <span class="nota cl-lc ml-3">
-            <strong class="pr-1">{{ cliente.avaliacao }}</strong>
-            @if (totalAvaliacoes && totalAvaliacoes > 0) {
-              <small class="cl-lc">{{ totalAvaliacoes }} avaliação{{ totalAvaliacoes === 1 ? '' : 'ões' }}</small>
-            }
-          </span>
-        }
-
-      </div>
-
+  @if (detailUrl(); as url) {
+    <a [routerLink]="url" class="link-empreendimento">
       <p class="cl-cz font-weight-bold pt-1">{{ enderecoResumo() }}</p>
-
-    </div>
-
-  </a>
-
-} @else {
-
-  <div class="empreendimento d-block mb-3">
-
-    <div class="listing-thumbnail card-rounded pb-2">
-      <img
-        [src]="imageUrl()"
-        [alt]="cliente.nome"
-        width="400"
-        height="220"
-        class="listing-thumbnail__img"
-        loading="lazy"
-        (error)="onImageError($event)"
-      >
-    </div>
-
-    <h4 class="font-weight-bold cl-le">{{ cliente.nome }}</h4>
-
+    </a>
+  } @else {
     <p class="cl-cz font-weight-bold pt-1">{{ enderecoResumo() }}</p>
+  }
+</div>
 
+<ng-template #thumb>
+  <div class="listing-thumbnail card-rounded pb-2">
+    <img
+      [src]="imageUrl()"
+      [alt]="cliente.nome"
+      width="400"
+      height="220"
+      class="listing-thumbnail__img"
+      loading="lazy"
+      (error)="onImageError($event)"
+    >
   </div>
+</ng-template>
 
-}
-
-
+<ng-template #nome>
+  @if (headingLevel === 'h3') {
+    <h3 class="empreendimento-nome h4 font-weight-bold cl-le" [class.animate]="!!detailUrl()">{{ cliente.nome }}</h3>
+  } @else {
+    <h2 class="empreendimento-nome h4 font-weight-bold cl-le" [class.animate]="!!detailUrl()">{{ cliente.nome }}</h2>
+  }
+</ng-template>

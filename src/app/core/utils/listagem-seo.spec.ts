@@ -53,6 +53,10 @@ describe('listagem SEO helpers', () => {
     const seo = buildListagemSeoPayload(SITE_URL, buildListagem());
 
     expect(seo.heading).toBe('Academias em Pernambuco');
+    expect(seo.lugarHeading).toBe('');
+    expect(seo.intro).toBe(
+      'Academias em Pernambuco: 25 estabelecimentos com endereço, telefone e avaliações no Grandes Marcas PE.',
+    );
     expect(seo.title).toBe('Academias em Pernambuco | GrandesMarcasPE');
     expect(seo.canonicalUrl).toBe('https://www.example.com.br/c/academias/pe');
     expect(seo.robots).toBe('index, follow');
@@ -65,6 +69,7 @@ describe('listagem SEO helpers', () => {
     );
 
     expect(seo.heading).toBe('Academias em Boa Viagem, Recife - PE');
+    expect(seo.lugarHeading).toBe('Academias em Boa Viagem, Recife');
     expect(seo.canonicalUrl).toBe('https://www.example.com.br/c/academias/recife/boa-viagem/pe');
     expect(seo.description).toContain('25 estabelecimentos');
     expect(seo.description.length).toBeLessThanOrEqual(160);
@@ -76,6 +81,7 @@ describe('listagem SEO helpers', () => {
       buildListagem({ cidade: 'recife' }, { page: 2 }),
     );
 
+    expect(seo.lugarHeading).toBe('Academias em Recife');
     expect(seo.title).toBe('Academias em Recife - PE - Página 2 | GrandesMarcasPE');
     expect(seo.canonicalUrl).toBe('https://www.example.com.br/c/academias/recife/pe?page=2');
     expect(seo.robots).toBe('index, follow');

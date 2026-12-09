@@ -2,13 +2,14 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
-  PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AvaliacaoService } from '../../core/services/avaliacao.service';
 import { CatalogService } from '../../core/services/catalog.service';
 import { SeoService } from '../../core/services/seo.service';
 import { LocationStateService } from '../../core/services/location-state.service';
@@ -31,7 +32,7 @@ import { StarRatingInlineComponent } from '../../shared/components/star-rating-i
 import { ClienteMapaComponent } from '../../shared/components/cliente-mapa/cliente-mapa.component';
 import { AdSlotComponent } from '../../shared/components/ad-slot/ad-slot.component';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, of, Subscription } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import {
   buildClienteDefaultImagePath,
@@ -40,7 +41,7 @@ import {
   resolveClienteImageUrl,
   withClienteImageWidth,
 } from '../../core/utils/catalog-url';
-import { buildClienteListagemLinks } from '../../core/utils/cliente-listagem-links';
+import { buildClienteListagemLinks, buildClienteLugarLinha } from '../../core/utils/cliente-listagem-links';
 import { buildSocialLinks } from '../../core/utils/social-links';
 import {
   buildTelUrl,
@@ -90,11 +91,13 @@ const RELACIONADOS_LIMIT = 6;
 
 })
 
-export class ClienteDetailComponent implements OnInit {
+export class ClienteDetailComponent implements OnInit, OnDestroy {
 
   private route = inject(ActivatedRoute);
   private catalogService = inject(CatalogService);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private avaliacaoService = inject(AvaliacaoService);
+  private ratingSub: Subscription | null = null;
+  private relacionadosSub: Subscription | null = null;
   private routeTransition = inject(RouteTransitionService);
   private seo = inject(SeoService);
   private locationState = inject(LocationStateService);
@@ -116,6 +119,11 @@ export class ClienteDetailComponent implements OnInit {
     return detail ? buildClienteListagemLinks(detail) : { uf: null, cidade: null, bairro: null };
   });
 
+  readonly lugarLinha = computed(() => {
+    const detail = this.cliente();
+    return detail ? buildClienteLugarLinha(detail) : '';
+  });
+
   readonly vejaTambem = computed(() => {
     const { bairro, cidade, uf } = this.listagemLinks();
     return [bairro, cidade, uf].filter((link) => link !== null);
@@ -128,6 +136,11 @@ export class ClienteDetailComponent implements OnInit {
   readonly telUrl = buildTelUrl;
   readonly assetsBaseUrl = environment.assetsBaseUrl;
   readonly adSlots = ADSENSE_SLOTS;
+
+  ngOnDestroy(): void {
+    this.ratingSub?.unsubscribe();
+    this.relacionadosSub?.unsubscribe();
+  }
 
   ngOnInit(): void {
 
@@ -146,6 +159,7 @@ export class ClienteDetailComponent implements OnInit {
       this.loading.set(true);
 
       this.error.set(false);
+      this.relacionados.set([]);
 
 
 
@@ -158,12 +172,18 @@ export class ClienteDetailComponent implements OnInit {
           if (ufSigla) {
             this.locationState.setUf(ufSigla);
           }
-          this.seo.apply(
-            buildClienteSeoPayload(
-              { siteUrl: environment.siteUrl, assetsBaseUrl: environment.assetsBaseUrl },
-              detail,
-            ),
-          );
+          this.ratingSub?.unsubscribe();
+          this.ratingSub = this.avaliacaoService.getResumo(detail.id).pipe(
+            catchError(() => of(null)),
+          ).subscribe((resumo) => {
+            this.seo.apply(
+              buildClienteSeoPayload(
+                { siteUrl: environment.siteUrl, assetsBaseUrl: environment.assetsBaseUrl },
+                detail,
+                resumo?.total ?? null,
+              ),
+            );
+          });
           this.seo.setLcpImage(this.galeriaSlides()[0]?.url ?? null);
 
           this.breadcrumb.set(this.buildBreadcrumb(detail));
@@ -290,11 +310,10 @@ export class ClienteDetailComponent implements OnInit {
 
   /** Same categoria in the same cidade first, topped up with the rest of the UF. */
   private loadRelacionados(detail: ClienteDetail): void {
-    if (!this.isBrowser) {
-      return;
-    }
+    this.relacionadosSub?.unsubscribe();
     const { uf, cidade } = buildClienteListagemLinks(detail);
     if (!uf) {
+      this.relacionados.set([]);
       return;
     }
 
@@ -304,8 +323,10 @@ export class ClienteDetailComponent implements OnInit {
         catchError(() => of<ClienteListItem[]>([])),
       );
 
-    forkJoin([cidade ? fetchItems(cidade.url) : of<ClienteListItem[]>([]), fetchItems(uf.url)])
-      .subscribe(([daCidade, daUf]) => {
+    this.relacionadosSub = forkJoin([
+      cidade ? fetchItems(cidade.url) : of<ClienteListItem[]>([]),
+      fetchItems(uf.url),
+    ]).subscribe(([daCidade, daUf]) => {
         const seen = new Set<number>([detail.id]);
         const merged = [...daCidade, ...daUf].filter((item) => {
           if (seen.has(item.id) || item.slug === detail.slug) {

@@ -2,7 +2,8 @@
 
   <div class="container">
 
-    <h1 class="sr-only">Grandes Marcas PE: guia de estabelecimentos de Pernambuco</h1>
+    <h1 class="h2 font-weight-bold cl-bc">{{ homeHeading }}</h1>
+    <p class="cl-cz pb-4">{{ homeIntro }}</p>
 
     <app-ad-slot
       [slot]="adSlots.home01"
@@ -15,7 +16,7 @@
 
       <div class="col">
 
-        <h3 class="cl-bc font-weight-bold pb-3">Mais Acessados</h3>
+        <h2 class="h3 cl-bc font-weight-bold pb-3">Mais Acessados</h2>
 
       </div>
 
@@ -49,7 +50,7 @@
 
           <div class="col-sm-4 col-xs-12">
 
-            <app-empreendimento [cliente]="cliente"></app-empreendimento>
+            <app-empreendimento [cliente]="cliente" headingLevel="h3"></app-empreendimento>
 
           </div>
 

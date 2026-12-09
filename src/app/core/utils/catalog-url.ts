@@ -57,6 +57,34 @@ export function parseListFiltersFromLegacyPath(path: string): ClienteListFilters
   return null;
 }
 
+const UF_SEGMENT = /^[a-z]{2}$/;
+
+/**
+ * UF encoded in the public URL (`/c/.../pe`, `/r/.../pe`, `/busca?uf=pe`).
+ * Null on pages that have no place in the path, so the caller can use one stable default
+ * on the server and on the first client render.
+ */
+export function catalogUfFromUrl(url: string): string | null {
+  const [path, query = ''] = url.split(/[?#]/);
+  const parts = path.replace(/^\//, '').split('/').filter(Boolean);
+
+  if (parts[0] === 'c') {
+    return parseListFiltersFromLegacyPath(path)?.uf ?? null;
+  }
+
+  if (parts[0] === 'r' && parts.length >= 2) {
+    const last = parts[parts.length - 1].toLowerCase();
+    return UF_SEGMENT.test(last) ? last : null;
+  }
+
+  if (parts[0] === 'busca') {
+    const uf = new URLSearchParams(query).get('uf')?.trim().toLowerCase() ?? '';
+    return UF_SEGMENT.test(uf) ? uf : null;
+  }
+
+  return null;
+}
+
 export const DEFAULT_CLIENTE_MARCA_CAMINHO = 'clientes/default.png';
 
 /** Card thumbnail. About 200px on screen; 400 covers a 2x display. */

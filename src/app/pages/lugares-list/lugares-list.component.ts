@@ -54,6 +54,7 @@ export class LugaresListComponent implements OnInit {
 
   lugares = signal<PaginatedLugares | null>(null);
   heading = signal('');
+  intro = signal('');
   location = signal('');
   loading = signal(true);
   error = signal(false);
@@ -120,6 +121,7 @@ export class LugaresListComponent implements OnInit {
           this.locationState.setUf(response.meta.geografia.uf.sigla);
           this.lugares.set(response);
           this.heading.set(seo.heading);
+          this.intro.set(seo.intro);
           this.location.set(resolveLugaresNames(response).location);
           this.breadcrumb.set(this.buildBreadcrumb(response));
           this.loading.set(false);

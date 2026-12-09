@@ -57,7 +57,10 @@ describe('HomeComponent', () => {
       fixture.detectChanges();
 
       const root = fixture.nativeElement as HTMLElement;
-      const heading = root.querySelector('h3');
+      const h1 = root.querySelector('h1');
+      expect(h1?.textContent).toContain('Grandes Marcas PE');
+      expect(h1?.classList.contains('sr-only')).toBeFalse();
+      const heading = root.querySelector('h2');
       expect(
         heading?.closest('.row')?.previousElementSibling?.querySelector('ins.adsbygoogle')?.getAttribute('data-ad-slot'),
       ).toBe(ADSENSE_SLOTS.home01);

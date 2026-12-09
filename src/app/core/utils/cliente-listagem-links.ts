@@ -1,6 +1,11 @@
-import { ClienteDetail } from '../models/cliente-detail.model';
+import { ClienteEndereco } from '../models/cliente-shared.model';
 import { buildListUrlFromFilters } from './catalog-url';
 import { capitalizeWords } from './format-text';
+
+export interface ClienteListagemSource {
+  categoria: { nome: string; slug: string } | null;
+  endereco: ClienteEndereco | null;
+}
 
 export interface ClienteListagemLink {
   /** Short crumb label (`Academias`, `Caruaru`). */
@@ -17,7 +22,7 @@ export interface ClienteListagemLinks {
 }
 
 /** Listing pages (`/c/...`) that contain this cliente: categoria in its UF, cidade and bairro. */
-export function buildClienteListagemLinks(detail: ClienteDetail): ClienteListagemLinks {
+export function buildClienteListagemLinks(detail: ClienteListagemSource): ClienteListagemLinks {
   const categoria = detail.categoria;
   const { cidade, bairro, uf } = detail.endereco ?? {};
   const ufSigla = uf?.sigla?.toLowerCase();
@@ -56,4 +61,26 @@ export function buildClienteListagemLinks(detail: ClienteDetail): ClienteListage
     : null;
 
   return { uf: ufLink, cidade: cidadeLink, bairro: bairroLink };
+}
+
+/** Standalone H2 under the detail H1. Same phrase as the listing: `Academias em Boa Viagem, Recife`. */
+export function buildClienteLugarLinha(detail: ClienteListagemSource): string {
+  const categoria = detail.categoria;
+  const { cidade, bairro, uf } = detail.endereco ?? {};
+  if (!categoria?.nome) {
+    return '';
+  }
+
+  const categoriaNome = capitalizeWords(categoria.nome);
+
+  if (cidade?.nome && bairro?.nome) {
+    return `${categoriaNome} em ${capitalizeWords(bairro.nome)}, ${capitalizeWords(cidade.nome)}`;
+  }
+
+  if (cidade?.nome) {
+    return `${categoriaNome} em ${capitalizeWords(cidade.nome)}`;
+  }
+
+  const ufLabel = uf?.nome ? capitalizeWords(uf.nome) : uf?.sigla?.toUpperCase();
+  return ufLabel ? `${categoriaNome} em ${ufLabel}` : '';
 }
