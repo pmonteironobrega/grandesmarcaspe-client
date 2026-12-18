@@ -1,3 +1,5 @@
+import { LISTAGEM_MIN_EMPRESAS } from './catalog';
+
 /** Fixed AdSense units. Automatic ads are not used. */
 export const ADSENSE_SLOTS = {
   /** Guiadosestadoshome2 — home, under the Mais Acessados heading, 468x60 */
@@ -31,3 +33,8 @@ export const ADSENSE_SLOTS = {
   /** GrandesMarcasPE_detalhes_2 — detail page, below the map, responsive */
   detalhesMapa: '9718911578',
 } as const;
+
+/** One ad per 4 companies on the page, so ads never outnumber the content. `/c/` has 5 units. */
+export function listagemAdCount(empresas: number): number {
+  return Math.min(5, Math.floor(empresas / LISTAGEM_MIN_EMPRESAS));
+}

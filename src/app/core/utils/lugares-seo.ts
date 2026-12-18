@@ -1,3 +1,4 @@
+import { LISTAGEM_MIN_EMPRESAS } from '../constants/catalog';
 import { PaginatedLugares } from '../models/paginated-response.model';
 import { buildClienteDetailUrlFromListItem, buildLugaresUrl } from './catalog-url';
 import { SITE_TITLE_BRAND } from './cliente-page-title';
@@ -67,7 +68,7 @@ export function buildLugaresSeoPayload(
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
     description: truncate(intro),
     canonicalUrl,
-    robots: meta.total > 0 && !geografia.bairro ? 'index, follow' : 'noindex, follow',
+    robots: meta.total >= LISTAGEM_MIN_EMPRESAS && !geografia.bairro ? 'index, follow' : 'noindex, follow',
     jsonLd: [
       {
         '@context': 'https://schema.org',

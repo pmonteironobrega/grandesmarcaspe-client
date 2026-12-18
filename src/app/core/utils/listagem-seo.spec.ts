@@ -1,3 +1,4 @@
+import { LISTAGEM_MIN_EMPRESAS } from '../constants/catalog';
 import { PaginatedClientes } from '../models/paginated-response.model';
 import { ClienteListItem } from '../models/cliente-list-item.model';
 import { buildListagemSeoPayload, isListagemPageOutOfRange } from './listagem-seo';
@@ -60,6 +61,14 @@ describe('listagem SEO helpers', () => {
     expect(seo.title).toBe('Academias em Pernambuco | GrandesMarcasPE');
     expect(seo.canonicalUrl).toBe('https://www.example.com.br/c/academias/pe');
     expect(seo.robots).toBe('index, follow');
+  });
+
+  it('only indexes listings with enough companies', () => {
+    const robots = (total: number) =>
+      buildListagemSeoPayload(SITE_URL, buildListagem({}, { total, totalPages: 1 })).robots;
+
+    expect(robots(LISTAGEM_MIN_EMPRESAS - 1)).toBe('noindex, follow');
+    expect(robots(LISTAGEM_MIN_EMPRESAS)).toBe('index, follow');
   });
 
   it('should include bairro, cidade and uf in heading and canonical', () => {

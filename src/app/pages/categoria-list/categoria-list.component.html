@@ -54,7 +54,7 @@
 
       </div>
 
-      @if (result.data.length) {
+      @if (adCount() >= 1) {
         <app-ad-slot
           [slot]="adSlots.categorias01"
           format="horizontal"
@@ -75,7 +75,7 @@
 
           </div>
 
-          @if (index === 2) {
+          @if (index === 2 && adCount() >= 2) {
             <div class="col-12">
               <app-ad-slot
                 [slot]="adSlots.categorias02"
@@ -86,7 +86,7 @@
             </div>
           }
 
-          @if (index === 6) {
+          @if (index === 6 && adCount() >= 3) {
             <div class="col-12">
               <app-ad-slot
                 [slot]="adSlots.categorias03"
@@ -164,7 +164,7 @@
 
       }
 
-      @if (result.data.length) {
+      @if (adCount() >= 4) {
         <app-ad-slot
           [slot]="adSlots.categorias04"
           format="rectangle"
@@ -185,7 +185,7 @@
 
 <app-categorias-populares></app-categorias-populares>
 
-@if (listagem()) {
+@if (adCount() >= 5) {
   <div class="container">
     <app-ad-slot
       [slot]="adSlots.categorias05"

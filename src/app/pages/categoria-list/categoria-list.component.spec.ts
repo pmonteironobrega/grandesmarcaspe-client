@@ -175,7 +175,7 @@ describe('CategoriaListComponent', () => {
       fixture.detectChanges();
 
       httpMock.expectOne('/c/academias/pe').flush({
-        data: Array.from({ length: 8 }, (_, index) => ({
+        data: Array.from({ length: 20 }, (_, index) => ({
           id: index + 1,
           slug: `empresa-${index + 1}`,
           nome: `Empresa ${index + 1}`,
@@ -188,8 +188,8 @@ describe('CategoriaListComponent', () => {
         })),
         meta: {
           page: 1,
-          perPage: 15,
-          total: 16,
+          perPage: 20,
+          total: 40,
           totalPages: 2,
           filters: { categoria: 'academias', uf: 'pe', cidade: null, bairro: null },
         },

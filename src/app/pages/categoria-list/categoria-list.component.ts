@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ import { EmpreendimentoCardComponent } from '../../shared/components/empreendime
 import { CategoriasPopularesComponent } from '../../shared/components/categorias-populares/categorias-populares.component';
 import { AnuncieBannerComponent } from '../../shared/components/anuncie-banner/anuncie-banner.component';
 import { AdSlotComponent } from '../../shared/components/ad-slot/ad-slot.component';
-import { ADSENSE_SLOTS } from '../../core/constants/adsense';
+import { ADSENSE_SLOTS, listagemAdCount } from '../../core/constants/adsense';
 import {
   buildListRouteFromFilters,
   buildListUrlFromFilters,
@@ -59,6 +59,7 @@ export class CategoriaListComponent implements OnInit {
   breadcrumb = signal<{ page: string; router: string | ListRoute }[]>([]);
   buildListRoute = buildListRouteFromFilters;
   readonly adSlots = ADSENSE_SLOTS;
+  readonly adCount = computed(() => listagemAdCount(this.listagem()?.data.length ?? 0));
 
   paginationPages(currentPage: number, totalPages: number): number[] {
     return buildPaginationWindow(currentPage, totalPages);
