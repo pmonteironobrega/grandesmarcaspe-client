@@ -5,7 +5,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { CatalogService } from '../../core/services/catalog.service';
 import { RouteTransitionService } from '../../core/services/route-transition.service';
-import { BuscaFilters, PaginatedBusca } from '../../core/models/paginated-response.model';
+import { BuscaFilters, BuscaParams, PaginatedBusca } from '../../core/models/paginated-response.model';
 import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcrumb.component';
 import { EmpreendimentoCardComponent } from '../../shared/components/empreendimento-card/empreendimento-card.component';
 import { CategoriasPopularesComponent } from '../../shared/components/categorias-populares/categorias-populares.component';
@@ -13,6 +13,7 @@ import { AnuncieBannerComponent } from '../../shared/components/anuncie-banner/a
 import { AdSlotComponent } from '../../shared/components/ad-slot/ad-slot.component';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
 import {
+  buildBuscaRoute,
   buildBuscaRouteFromFilters,
   buildBuscaUrl,
   parseBuscaParamsFromQuery,
@@ -48,7 +49,8 @@ export class BuscaResultsComponent implements OnInit {
   error = signal(false);
   invalidQuery = signal(false);
   breadcrumb = signal<{ page: string; router: string | BuscaRoute }[]>([]);
-  buildBuscaRoute = buildBuscaRouteFromFilters;
+  readonly buildBuscaRoute = buildBuscaRoute;
+  readonly searchParams = signal<BuscaParams | null>(null);
   readonly formatCategoriaNome = capitalizeWords;
   readonly adSlots = ADSENSE_SLOTS;
 
@@ -73,6 +75,8 @@ export class BuscaResultsComponent implements OnInit {
       }
 
       const params = parseBuscaParamsFromQuery(urlTree.queryParams);
+      // Keep implicit categories implicit: sending them as filters narrows the next page.
+      this.searchParams.set(params);
       if (!params) {
         this.invalidQuery.set(true);
         this.loading.set(false);

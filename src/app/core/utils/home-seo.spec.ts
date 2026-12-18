@@ -1,4 +1,4 @@
-import { buildHomeSeo, HOME_DESCRIPTION, HOME_TITLE } from './home-seo';
+import { buildHomeSeo, HOME_DESCRIPTION, HOME_H1, HOME_TITLE } from './home-seo';
 
 describe('buildHomeSeo', () => {
   const seo = buildHomeSeo('https://www.example.com.br/');
@@ -10,6 +10,11 @@ describe('buildHomeSeo', () => {
   it('should keep title and description within SERP limits', () => {
     expect(HOME_TITLE.length).toBeLessThanOrEqual(70);
     expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  });
+
+  it('keeps the brand without restricting the site to one state', () => {
+    expect(seo.title).toContain('GrandesMarcasPE');
+    expect(`${HOME_H1} ${JSON.stringify(seo)}`).not.toMatch(/pernambuco/i);
   });
 
   it('should describe the site and its publisher as linked JSON-LD', () => {

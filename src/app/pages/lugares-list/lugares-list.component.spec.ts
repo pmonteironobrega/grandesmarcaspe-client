@@ -7,13 +7,23 @@ import { PaginatedLugares } from '../../core/models/paginated-response.model';
 import { LocationStateService } from '../../core/services/location-state.service';
 
 const buildResponse = (bairro: boolean, page = 1): PaginatedLugares => ({
-  data: [],
-  categorias: [{ slug: 'academias', nome: 'Academias', total: 3 }],
+  data: [{
+    id: (page - 1) * 50 + 1,
+    slug: 'academia-exemplo',
+    nome: 'Academia Exemplo',
+    slogan: null,
+    avaliacao: 0,
+    categoria: { id: 1, slug: 'academias', nome: 'Academias' },
+    plano: null,
+    endereco: null,
+    imagemPrincipal: null,
+  }],
+  categorias: [{ slug: 'academias', nome: 'Academias', total: bairro ? 1 : 51 }],
   meta: {
     page,
-    perPage: 15,
-    total: 3,
-    totalPages: 1,
+    perPage: 50,
+    total: bairro ? 1 : 51,
+    totalPages: bairro ? 1 : 2,
     geografia: {
       uf: { sigla: 'pe', nome: 'Pernambuco' },
       cidade: { slug: 'cidade-exemplo', nome: 'Cidade Exemplo' },
@@ -72,22 +82,23 @@ describe('LugaresListComponent', () => {
   });
 
   it('loads the cidade listing with page query param', async () => {
-    await router.navigateByUrl('/r/lugares/cidade-exemplo/pe?page=2');
+    await router.navigateByUrl('/r/lugares/cidade-exemplo/sp?page=2');
     fixture.detectChanges();
 
     const response = buildResponse(false, 2);
     response.meta.geografia.uf = { sigla: 'sp', nome: 'São Paulo' };
     localStorage.removeItem('gmpe-uf');
-    httpMock.expectOne('/r/lugares/cidade-exemplo/pe?page=2').flush(response);
+    httpMock.expectOne('/r/lugares/cidade-exemplo/sp?page=2').flush(response);
     fixture.detectChanges();
     flushCategoriasPopulares();
 
     expect(component.heading()).toBe('Estabelecimentos em Cidade Exemplo - SP');
     expect(TestBed.inject(LocationStateService).uf()).toBe('SP');
     localStorage.removeItem('gmpe-uf');
-    expect(component.pageRoute(component.lugares()!, 3)).toEqual({
+    expect(component.lugares()?.data[0].id).toBe(51);
+    expect(component.pageRoute(component.lugares()!, 2)).toEqual({
       commands: ['/r', 'lugares', 'cidade-exemplo', 'sp'],
-      queryParams: { page: '3' },
+      queryParams: { page: '2' },
     });
   });
 });

@@ -50,7 +50,7 @@ export function buildListagemSeoPayload(
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
     description: truncate(intro),
     canonicalUrl,
-    robots: meta.total > 0 ? 'index, follow' : 'noindex, follow',
+    robots: meta.total > 0 && !meta.filters.bairro ? 'index, follow' : 'noindex, follow',
     jsonLd: [
       buildBreadcrumbJsonLd(base, listagem, names),
       buildItemListJsonLd(base, listagem, heading),

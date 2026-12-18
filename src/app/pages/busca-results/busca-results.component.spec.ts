@@ -47,11 +47,11 @@ describe('BuscaResultsComponent', () => {
     await router.navigateByUrl('/busca?q=academia&uf=pe');
     fixture.detectChanges();
 
-    httpMock.expectOne('/busca?q=academia&uf=pe&perPage=10').flush({
+    httpMock.expectOne('/busca?q=academia&uf=pe&perPage=50').flush({
       data: [],
       meta: {
         page: 1,
-        perPage: 10,
+        perPage: 50,
         total: 0,
         totalPages: 0,
         groupedByCategoria: false,
@@ -67,7 +67,7 @@ describe('BuscaResultsComponent', () => {
     await router.navigateByUrl('/busca?q=academia&uf=pe');
     fixture.detectChanges();
 
-    const req = httpMock.expectOne('/busca?q=academia&uf=pe&perPage=10');
+    const req = httpMock.expectOne('/busca?q=academia&uf=pe&perPage=50');
     expect(req.request.method).toBe('GET');
     req.flush({
       data: [
@@ -85,7 +85,7 @@ describe('BuscaResultsComponent', () => {
       ],
       meta: {
         page: 1,
-        perPage: 10,
+        perPage: 50,
         total: 1,
         totalPages: 1,
         groupedByCategoria: false,
@@ -108,12 +108,12 @@ describe('BuscaResultsComponent', () => {
     await router.navigateByUrl('/busca?q=academias+em+olinda&uf=pe');
     fixture.detectChanges();
 
-    httpMock.expectOne('/busca?q=academias+em+olinda&uf=pe&perPage=10').flush({
+    httpMock.expectOne('/busca?q=academias+em+olinda&uf=pe&perPage=50').flush({
       data: [],
       groups: [
         {
           categoria: { id: 1, nome: 'Academias', slug: 'academias' },
-          total: 10,
+          total: 48,
           data: [
             {
               id: 1,
@@ -148,9 +148,9 @@ describe('BuscaResultsComponent', () => {
       ],
       meta: {
         page: 1,
-        perPage: 10,
-        total: 13,
-        totalPages: 1,
+        perPage: 50,
+        total: 51,
+        totalPages: 2,
         groupedByCategoria: true,
         filters: {
           q: 'academias em olinda',
@@ -165,6 +165,12 @@ describe('BuscaResultsComponent', () => {
     fixture.detectChanges();
 
     expect(component.listagem()?.meta.groupedByCategoria).toBeTrue();
+    const next = fixture.nativeElement.querySelector('nav a[href*="page=2"]') as HTMLAnchorElement;
+    const params = new URL(next.href).searchParams;
+    expect(params.get('q')).toBe('academias em olinda');
+    expect(params.get('uf')).toBe('pe');
+    expect(params.has('categoria')).toBeFalse();
+    expect(params.has('cidade')).toBeFalse();
     expect(component.listagem()?.groups?.length).toBe(2);
     expect(component.listagem()?.meta.filters.categoria).toBe('academias');
     expect(component.listagem()?.meta.filters.cidade).toBe('olinda');

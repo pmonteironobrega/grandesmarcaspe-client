@@ -4,10 +4,10 @@ import { inject, Injectable, RESPONSE_INIT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { environment } from '../../../environments/environment';
 import { SITE_TITLE_BRAND } from '../utils/cliente-page-title';
+import { HOME_DESCRIPTION } from '../utils/home-seo';
 
 export const DEFAULT_PAGE_TITLE = 'Grandes Marcas PE';
-export const DEFAULT_DESCRIPTION =
-  'Encontre os melhores estabelecimentos de Pernambuco no Grandes Marcas PE.';
+export const DEFAULT_DESCRIPTION = HOME_DESCRIPTION;
 /** 1200×630 PNG: social networks do not render SVG previews. */
 export const DEFAULT_SHARE_IMAGE_PATH = '/img/og-image.png';
 

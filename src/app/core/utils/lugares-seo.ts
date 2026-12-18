@@ -67,7 +67,7 @@ export function buildLugaresSeoPayload(
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
     description: truncate(intro),
     canonicalUrl,
-    robots: meta.total > 0 ? 'index, follow' : 'noindex, follow',
+    robots: meta.total > 0 && !geografia.bairro ? 'index, follow' : 'noindex, follow',
     jsonLd: [
       {
         '@context': 'https://schema.org',

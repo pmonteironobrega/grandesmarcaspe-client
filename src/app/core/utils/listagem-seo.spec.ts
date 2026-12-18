@@ -71,8 +71,20 @@ describe('listagem SEO helpers', () => {
     expect(seo.heading).toBe('Academias em Boa Viagem, Recife - PE');
     expect(seo.lugarHeading).toBe('Academias em Boa Viagem, Recife');
     expect(seo.canonicalUrl).toBe('https://www.example.com.br/c/academias/recife/boa-viagem/pe');
+    expect(seo.robots).toBe('noindex, follow');
     expect(seo.description).toContain('25 estabelecimentos');
     expect(seo.description.length).toBeLessThanOrEqual(160);
+  });
+
+  it('keeps paginated bairro results out of the index and positions items across pages', () => {
+    const seo = buildListagemSeoPayload(
+      SITE_URL,
+      buildListagem({ cidade: 'recife', bairro: 'boa-viagem' }, {
+        page: 2, perPage: 50, total: 51, totalPages: 2,
+      }),
+    );
+    expect(seo.robots).toBe('noindex, follow');
+    expect(seo.jsonLd[1]['itemListElement']).toEqual([jasmine.objectContaining({ position: 51 })]);
   });
 
   it('should add page suffix and keep page in canonical', () => {

@@ -69,7 +69,7 @@ describe('CatalogService', () => {
 
     expect(req.request.method).toBe('GET');
 
-    req.flush({ data: [], meta: { page: 2, perPage: 10, total: 0, totalPages: 0, filters: {} } });
+    req.flush({ data: [], meta: { page: 2, perPage: 50, total: 0, totalPages: 0, filters: {} } });
   });
 
   it('should request categorias populares by uf', () => {
@@ -99,12 +99,13 @@ describe('CatalogService', () => {
         uf: 'pe',
         categoria: 'academias',
         cidade: 'recife',
+        bairro: 'boa-viagem',
         page: 2,
       })
       .subscribe();
 
     const req = httpMock.expectOne(
-      '/busca?q=academia&uf=pe&categoria=academias&cidade=recife&perPage=10&page=2',
+      '/busca?q=academia&uf=pe&categoria=academias&cidade=recife&bairro=boa-viagem&perPage=50&page=2',
     );
 
     expect(req.request.method).toBe('GET');
@@ -113,7 +114,7 @@ describe('CatalogService', () => {
       data: [],
       meta: {
         page: 2,
-        perPage: 10,
+        perPage: 50,
         total: 0,
         totalPages: 0,
         groupedByCategoria: false,
@@ -122,7 +123,7 @@ describe('CatalogService', () => {
           uf: 'pe',
           categoria: 'academias',
           cidade: 'recife',
-          bairro: null,
+          bairro: 'boa-viagem',
         },
       },
     });
