@@ -37,14 +37,15 @@ describe('AdSlotComponent', () => {
     const ins = fixture.nativeElement.querySelector('ins.adsbygoogle') as HTMLElement | null;
 
     expect(box).not.toBeNull();
-    expect(box?.style.minHeight).toBe('100px');
+    expect(box?.style.getPropertyValue('--ad-reserve')).toBe('100px');
     expect(ins).not.toBeNull();
     expect(ins?.style.width).toBe('320px');
     expect(ins?.style.height).toBe('100px');
     expect(ins?.getAttribute('data-ad-format')).toBeNull();
+    expect(box?.classList).toContain('ad-slot--expands');
   });
 
-  it('should render a responsive unit below the map without a reserved height', () => {
+  it('should render a responsive unit below the map with its space reserved', () => {
     environment.adsenseClient = 'ca-pub-test';
     environment.siteUrl = 'https://www.grandesmarcaspe.com.br';
 
@@ -61,10 +62,27 @@ describe('AdSlotComponent', () => {
     const ins = fixture.nativeElement.querySelector('ins.adsbygoogle') as HTMLElement | null;
 
     expect(box).not.toBeNull();
-    expect(box?.style.minHeight).toBe('');
+    expect(box?.style.getPropertyValue('--ad-reserve')).toBe('280px');
+    expect(box?.classList).toContain('ad-slot--expands');
     expect(ins?.getAttribute('data-ad-slot')).toBe(ADSENSE_SLOTS.detalhesMapa);
     expect(ins?.getAttribute('data-ad-format')).toBe('auto');
     expect(ins?.getAttribute('data-full-width-responsive')).toBe('true');
+  });
+
+  it('should keep the space when AdSense clears the height of the ancestors', () => {
+    environment.adsenseClient = 'ca-pub-test';
+    environment.siteUrl = 'https://www.grandesmarcaspe.com.br';
+
+    const fixture = setup(ADSENSE_SLOTS.categorias, 'www.grandesmarcaspe.com.br');
+    document.body.appendChild(fixture.nativeElement);
+    const box = fixture.nativeElement.querySelector('.ad-slot') as HTMLElement;
+    const ins = fixture.nativeElement.querySelector('ins.adsbygoogle') as HTMLElement;
+    ins.style.setProperty('height', '0px', 'important');
+    box.style.setProperty('min-height', '0px', 'important');
+    box.style.setProperty('height', 'auto', 'important');
+
+    expect(box.offsetHeight).toBeGreaterThanOrEqual(100);
+    fixture.nativeElement.remove();
   });
 
   it('should schedule the unit right after render, without waiting for the viewport', async () => {
@@ -107,8 +125,8 @@ describe('AdSlotComponent', () => {
     const box = fixture.nativeElement.querySelector('.ad-slot') as HTMLElement | null;
     const ins = fixture.nativeElement.querySelector('ins.adsbygoogle') as HTMLElement | null;
 
-    expect(box?.style.minHeight).toBe('100px');
-    expect(box?.style.display).toBe('flex');
+    expect(box?.style.getPropertyValue('--ad-reserve')).toBe('100px');
+    expect(box?.classList).not.toContain('ad-slot--expands');
     expect(ins?.style.display).toBe('block');
     expect(ins?.style.width).toBe('100%');
     expect(ins?.style.maxWidth).toBe('336px');

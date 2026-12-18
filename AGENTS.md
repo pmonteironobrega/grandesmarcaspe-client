@@ -211,7 +211,7 @@ export class ExemploComponent {
 | Compressão Gzip | `compression` em `server.ts` |
 | Assets estáticos | `max-age=31536000, immutable` |
 | Rotas prerender | `max-age=3600, stale-while-revalidate=86400` |
-| Rotas `/c/**`, `/r/**` e `/busca` | `no-cache` + cache LRU em memória (TTL via `SSR_CACHE_TTL`, default 300s) |
+| Rotas `/c/**`, `/r/**` e `/busca` | `no-cache` + cache LRU em memória (TTL via `SSR_CACHE_TTL`, default 300s; depois do TTL a versão anterior ainda é servida enquanto a nova renderiza, até `SSR_CACHE_STALE`, default 86400s) |
 | HTTP transfer cache | `withHttpTransferCacheOptions()` em `app.config.ts` |
 | API proxy SSR | `createApiProxyMiddleware()` em `server.ts` para JSON em `/catalog`, `/geography`, `/categorias`, `/busca`, `/c/`, `/r/` |
 | Dev proxy | `proxy.conf.js` no `ng serve` (bypass HTML em `/c/`, `/r/`) |

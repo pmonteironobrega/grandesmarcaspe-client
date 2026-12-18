@@ -27,10 +27,14 @@ export class CatalogService {
     return this.http.get<Categoria[]>(this.buildUrl(`categorias?${params.toString()}`));
   }
 
-  getClientesByLegacyPath(path: string, page = 1): Observable<PaginatedClientes> {
+  getClientesByLegacyPath(
+    path: string,
+    page = 1,
+    options: { transferCache?: boolean } = {},
+  ): Observable<PaginatedClientes> {
     const normalized = path.startsWith('/') ? path.slice(1) : path;
     const query = page >= 2 ? `?page=${page}` : '';
-    return this.http.get<PaginatedClientes>(this.buildUrl(`${normalized}${query}`));
+    return this.http.get<PaginatedClientes>(this.buildUrl(`${normalized}${query}`), options);
   }
 
   getLugares(

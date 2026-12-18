@@ -9,12 +9,16 @@ import { config as loadEnv } from 'dotenv';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { gunzip, gzip } from 'node:zlib';
 import {
   getCachedSsrResponse,
+  getSsrCacheStaleWindow,
   getSsrCacheTtl,
   isPrerenderRoute,
   isServerRenderRoute,
   isSsrCacheRoute,
+  isSsrEntryStale,
   isStaticAsset,
   setCachedSsrResponse,
   createApiProxyMiddleware,
@@ -114,19 +118,79 @@ app.use(
   }),
 );
 
-app.use((req: Request, res: Response, next: NextFunction) => {
+const gzipAsync = promisify(gzip);
+const gunzipAsync = promisify(gunzip);
+
+/** Pages are kept compressed: about 5x more of them fit in the same memory. */
+async function storeSsrResponse(cacheKey: string, response: globalThis.Response): Promise<void> {
+  const body = await gzipAsync(Buffer.from(await response.arrayBuffer()));
+  const headers: Record<string, string> = {};
+  response.headers.forEach((value, key) => {
+    if (key !== 'content-length') {
+      headers[key] = value;
+    }
+  });
+  const expiresAt = Date.now() + getSsrCacheTtl();
+  setCachedSsrResponse(cacheKey, {
+    body,
+    headers,
+    status: response.status,
+    expiresAt,
+    staleUntil: expiresAt + getSsrCacheStaleWindow(),
+  });
+}
+
+function applyPageHeaders(path: string, response: globalThis.Response): void {
+  if (isServerRenderRoute(path)) {
+    response.headers.set('cache-control', 'no-cache');
+    response.headers.set('vary', 'Accept, Sec-Fetch-Dest');
+  }
+}
+
+const revalidating = new Set<string>();
+
+/** Renders an expired page again after the visitor already got the previous one. */
+async function revalidateSsrResponse(cacheKey: string, req: Request): Promise<void> {
+  if (revalidating.has(cacheKey)) {
+    return;
+  }
+  revalidating.add(cacheKey);
+  try {
+    const response = await angularApp.handle(req);
+    if (response) {
+      applyPageHeaders(req.path, response);
+      await storeSsrResponse(cacheKey, response);
+    }
+  } catch (error) {
+    console.error('Error revalidating page:', error);
+  } finally {
+    revalidating.delete(cacheKey);
+  }
+}
+
+app.use(async (req: Request, res: Response, next: NextFunction) => {
   const ttl = getSsrCacheTtl();
   const cacheKey = req.originalUrl;
 
   if (ttl > 0 && isSsrCacheRoute(req.path)) {
     const cached = getCachedSsrResponse(cacheKey);
     if (cached) {
-      res.setHeader('X-SSR-Cache', 'HIT');
+      const stale = isSsrEntryStale(cached);
+      const acceptsGzip = req.acceptsEncodings('gzip') === 'gzip';
+      const body = acceptsGzip ? cached.body : await gunzipAsync(cached.body);
+      res.setHeader('X-SSR-Cache', stale ? 'STALE' : 'HIT');
       res.status(cached.status);
       for (const [key, value] of Object.entries(cached.headers)) {
         res.setHeader(key, value);
       }
-      res.send(cached.body);
+      res.vary('Accept-Encoding');
+      if (acceptsGzip) {
+        res.setHeader('Content-Encoding', 'gzip');
+      }
+      if (stale) {
+        res.once('close', () => void revalidateSsrResponse(cacheKey, req));
+      }
+      res.send(body);
       return;
     }
     res.setHeader('X-SSR-Cache', 'MISS');
@@ -145,23 +209,12 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     .then(async (response) => {
       clearTimeout(timeout);
       if (response) {
-        if (isServerRenderRoute(req.path)) {
-          response.headers.set('cache-control', 'no-cache');
-          response.headers.set('vary', 'Accept, Sec-Fetch-Dest');
-        }
+        applyPageHeaders(req.path, response);
 
         if (ttl > 0 && isSsrCacheRoute(req.path)) {
-          const body = Buffer.from(await response.clone().arrayBuffer());
-          const headers: Record<string, string> = {};
-          response.headers.forEach((value, key) => {
-            headers[key] = value;
-          });
-          setCachedSsrResponse(cacheKey, {
-            body,
-            headers,
-            status: response.status,
-            expiresAt: Date.now() + ttl,
-          });
+          void storeSsrResponse(cacheKey, response.clone()).catch((error) =>
+            console.error('Error caching page:', error),
+          );
         }
         return writeResponseToNodeResponse(response, res);
       }
