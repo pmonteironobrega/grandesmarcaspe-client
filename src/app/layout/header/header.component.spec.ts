@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { importProvidersFrom } from '@angular/core';
@@ -177,6 +178,7 @@ describe('HeaderComponent', () => {
   });
 
   it('onBuscaFiltersChange should not navigate when filters are cleared outside a listing', () => {
+    router.navigated = true;
     spyOnProperty(router, 'url', 'get').and.returnValue('/busca?q=padaria&uf=pe');
     component.buscaAvancada = {
       getFilters: () => null,
@@ -192,6 +194,7 @@ describe('HeaderComponent', () => {
     const clearFilters = jasmine.createSpy('clearFilters');
     const setFiltersFromRoute = jasmine.createSpy('setFiltersFromRoute');
     component.buscaAvancada = { clearFilters, setFiltersFromRoute } as unknown as BuscaAvancadaComponent;
+    router.navigated = true;
     spyOnProperty(router, 'url', 'get').and.returnValue('/busca?q=padaria&uf=pe&categoria=padarias');
 
     (component as unknown as { syncSearchFromRoute: () => void }).syncSearchFromRoute();
@@ -205,6 +208,7 @@ describe('HeaderComponent', () => {
     component.termoBusca.set('padaria');
     const setFiltersFromRoute = jasmine.createSpy('setFiltersFromRoute');
     component.buscaAvancada = { setFiltersFromRoute } as unknown as BuscaAvancadaComponent;
+    router.navigated = true;
     spyOnProperty(router, 'url', 'get').and.returnValue('/c/academias/recife/pe');
 
     (component as unknown as { syncSearchFromRoute: () => void }).syncSearchFromRoute();
@@ -233,6 +237,7 @@ describe('HeaderComponent', () => {
   });
 
   it('onBuscaFiltersChange should navigate home when filters are cleared on search route', () => {
+    router.navigated = true;
     spyOnProperty(router, 'url', 'get').and.returnValue('/c/academias/pe');
     const buscaAvancada = {
       getFilters: () => null,
@@ -249,6 +254,7 @@ describe('HeaderComponent', () => {
     component.termoBusca.set('academia');
     const clearFilters = jasmine.createSpy('clearFilters');
     component.buscaAvancada = { clearFilters } as unknown as BuscaAvancadaComponent;
+    router.navigated = true;
     spyOnProperty(router, 'url', 'get').and.returnValue('/');
 
     (component as unknown as { syncSearchFromRoute: () => void }).syncSearchFromRoute();
@@ -257,5 +263,15 @@ describe('HeaderComponent', () => {
     expect(clearFilters).toHaveBeenCalled();
   });
 
-});
 
+  it('opens the advanced search from the first render on a listing, before navigation ends', () => {
+    spyOn(TestBed.inject(Location), 'path').and.returnValue('/c/academias/recife/pe');
+
+    const listagem = TestBed.createComponent(HeaderComponent);
+    expect(listagem.componentInstance.isOpen).toBeTrue();
+
+    listagem.detectChanges();
+    expect(listagem.componentInstance.isOpen).toBeTrue();
+    expect(listagem.nativeElement.querySelector('#busca-avancada').classList).toContain('show');
+  });
+});

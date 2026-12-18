@@ -27,6 +27,8 @@ Middleware `compression({ level: 6 })` reduz tamanho das respostas HTTP.
 
 - Aplica-se a rotas `/c/**` e `/r/**`
 - TTL configurável via env `SSR_CACHE_TTL` (segundos, default: 300)
+- Vencido o TTL, a página anterior é servida (`X-SSR-Cache: STALE`) e uma nova é renderizada em segundo plano, por até `SSR_CACHE_STALE` segundos (default: 86400; `0` desliga)
+- Páginas guardadas em gzip
 - Header de debug: `X-SSR-Cache: HIT|MISS|BYPASS`
 - Desabilitar: `SSR_CACHE_TTL=0`
 

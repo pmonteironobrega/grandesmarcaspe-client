@@ -3,7 +3,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BsModalService, BsModalRef, ModalOptions } from 'ngx-bootstrap/modal';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -39,6 +39,7 @@ import { resolveUserPhotoUrl } from '../../core/utils/user-photo';
 export class HeaderComponent {
   private modalService = inject(BsModalService);
   private router = inject(Router);
+  private location = inject(Location);
   private destroyRef = inject(DestroyRef);
   private geographyService = inject(GeographyService);
   readonly locationState = inject(LocationStateService);
@@ -49,7 +50,11 @@ export class HeaderComponent {
 
   @ViewChild(BuscaAvancadaComponent) buscaAvancada?: BuscaAvancadaComponent;
 
-  isOpen = false;
+  /**
+   * Starts open on `/c/`, as the server rendered it. Starting closed made the panel
+   * collapse and reopen during hydration, which moved the whole page.
+   */
+  isOpen = this.hasActiveListFiltersFromRoute();
   modalRef?: BsModalRef;
   buscaMessage = '';
   termoBusca = signal('');
@@ -147,13 +152,18 @@ export class HeaderComponent {
     this.buscaAvancada?.clearFilters();
   }
 
+  /** `router.url` is still `/` until the first navigation ends. */
+  private currentUrl(): string {
+    return this.router.navigated ? this.router.url : this.location.path() || '/';
+  }
+
   private isSearchRoute(): boolean {
-    const path = this.router.url.split('?')[0];
+    const path = this.currentUrl().split('?')[0];
     return path === '/busca' || path.startsWith('/c/');
   }
 
   private isListRoute(): boolean {
-    return this.router.url.split('?')[0].startsWith('/c/');
+    return this.currentUrl().split('?')[0].startsWith('/c/');
   }
 
   /** Text search only uses the typed text; advanced filters are reset. */
@@ -180,7 +190,7 @@ export class HeaderComponent {
   }
 
   private syncSearchFromRoute(): void {
-    const urlTree = this.router.parseUrl(this.router.url);
+    const urlTree = this.router.parseUrl(this.currentUrl());
     const path = urlTree.root.children['primary']?.segments.map((s) => s.path).join('/') ?? '';
 
     if (!path) {
@@ -216,7 +226,7 @@ export class HeaderComponent {
   }
 
   private hasActiveListFiltersFromRoute(): boolean {
-    const urlTree = this.router.parseUrl(this.router.url);
+    const urlTree = this.router.parseUrl(this.currentUrl());
     const path = urlTree.root.children['primary']?.segments.map((s) => s.path).join('/') ?? '';
 
     return path.startsWith('c/') && parseListFiltersFromLegacyPath(path) !== null;

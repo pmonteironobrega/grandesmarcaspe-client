@@ -66,6 +66,9 @@ export class GoogleTagsService {
       this.appendScript(
         `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(environment.adsenseClient)}`,
         true,
+        // Anchor ads, when the AdSense account turns them on, stay at the bottom. At the
+        // top they add padding to the body and push the whole page down.
+        { 'data-overlays': 'bottom' },
       ),
     );
   }
@@ -116,12 +119,15 @@ export class GoogleTagsService {
     runAfterPageLoad(win, task);
   }
 
-  private appendScript(src: string, crossOrigin = false): void {
+  private appendScript(src: string, crossOrigin = false, attributes: Record<string, string> = {}): void {
     const script = this.document.createElement('script');
     script.async = true;
     script.src = src;
     if (crossOrigin) {
       script.crossOrigin = 'anonymous';
+    }
+    for (const [name, value] of Object.entries(attributes)) {
+      script.setAttribute(name, value);
     }
     this.document.head.appendChild(script);
   }

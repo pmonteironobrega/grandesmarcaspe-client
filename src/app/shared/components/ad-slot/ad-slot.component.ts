@@ -9,11 +9,18 @@ import {
 import { GoogleTagsService, isProductionHost } from '../../../core/services/google-tags.service';
 import { environment } from '../../../../environments/environment';
 
+/** Height AdSense uses for a responsive unit on wide screens. */
+const RESPONSIVE_RESERVED_HEIGHT = 280;
+
 /**
- * AdSense unit. A fixed unit keeps its size in the first HTML. A responsive
- * unit uses the display snippet (`data-ad-format="auto"`) and does not reserve
- * a height, because AdSense chooses the size. A format unit (horizontal or
- * rectangle) is a fixed box, centered, with `data-full-width-responsive="false"`.
+ * AdSense unit. Every unit reserves its space in the first HTML, so the ad does not
+ * push the page when it arrives. On phones AdSense turns responsive units, and the fixed
+ * ones too (320x100, 468x60, 300x600), into a full-width square: that is what is reserved.
+ * A format unit (horizontal or rectangle) is a fixed box, centered, with
+ * `data-full-width-responsive="false"`.
+ *
+ * The space is held by `::before`, not by `min-height`: AdSense writes
+ * `min-height: 0 !important; height: auto !important` inline on the ancestors of the ad.
  * Every unit loads with the page, after paint and outside Angular.
  */
 @Component({
@@ -24,12 +31,12 @@ import { environment } from '../../../../environments/environment';
       @if (format(); as adFormat) {
         <div
           class="ad-slot"
-          [style.min-height.px]="reservedHeight()"
-          style="display: flex; justify-content: center; align-items: center; margin: 16px 0"
+          [style.--ad-reserve]="reservedHeight() + 'px'"
+          style="margin: 16px 0"
         >
           <ins
             class="adsbygoogle"
-            style="display: block; width: 100%"
+            style="display: block; width: 100%; margin: 0 auto"
             [style.max-width.px]="maxWidth()"
             [style.height.px]="height()"
             [attr.data-ad-client]="adClient"
@@ -39,7 +46,10 @@ import { environment } from '../../../../environments/environment';
           ></ins>
         </div>
       } @else {
-        <div class="ad-slot text-center my-3" [style.min-height.px]="reservedHeight()">
+        <div
+          class="ad-slot ad-slot--expands text-center my-3"
+          [style.--ad-reserve]="reservedHeight() + 'px'"
+        >
           @if (responsive()) {
             <ins
               class="adsbygoogle"
@@ -61,6 +71,25 @@ import { environment } from '../../../../environments/environment';
             ></ins>
           }
         </div>
+      }
+    }
+  `,
+  styles: `
+    .ad-slot {
+      display: flow-root;
+    }
+
+    .ad-slot::before {
+      content: '';
+      float: left;
+      width: 0;
+      height: var(--ad-reserve, 0);
+    }
+
+    /* AdSense goes full width below 488px in portrait. */
+    @media (max-width: 487.98px) and (orientation: portrait) {
+      .ad-slot--expands::before {
+        height: 100vw;
       }
     }
   `,
@@ -96,13 +125,10 @@ export class AdSlotComponent {
 
   /** Present in the server HTML on the production host, before the ad script runs. */
   readonly reservedHeight = computed(() => {
-    if (!this.enabled() || (this.responsive() && !this.format())) {
-      return null;
-    }
     if (this.format()) {
-      return this.minHeight() ?? this.height() ?? null;
+      return this.minHeight() ?? this.height() ?? 0;
     }
-    return this.height() ?? null;
+    return this.responsive() ? RESPONSIVE_RESERVED_HEIGHT : (this.height() ?? 0);
   });
 
   constructor() {

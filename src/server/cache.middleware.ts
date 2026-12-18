@@ -35,7 +35,10 @@ export interface SsrCacheEntry {
   body: Buffer;
   headers: Record<string, string>;
   status: number;
+  /** Fresh until here. */
   expiresAt: number;
+  /** Past `expiresAt` the page is still served, once or more, while a new one renders. */
+  staleUntil?: number;
 }
 
 /**
@@ -47,12 +50,22 @@ export interface SsrCacheEntry {
 const ssrCache = new Map<string, SsrCacheEntry>();
 let ssrCacheBytes = 0;
 
-const DEFAULT_SSR_CACHE_MAX_ENTRIES = 400;
+const DEFAULT_SSR_CACHE_MAX_ENTRIES = 1000;
+const DEFAULT_SSR_CACHE_STALE_SECONDS = 24 * 60 * 60;
 const DEFAULT_SSR_CACHE_MAX_BYTES = 32 * 1024 * 1024;
 
 export function getSsrCacheTtl(): number {
   const ttl = parseInt(process.env['SSR_CACHE_TTL'] ?? '300', 10);
   return ttl > 0 ? ttl * 1000 : 0;
+}
+
+/** `SSR_CACHE_STALE` (seconds). `0` drops the page as soon as the TTL ends. */
+export function getSsrCacheStaleWindow(): number {
+  return readCacheLimit('SSR_CACHE_STALE', DEFAULT_SSR_CACHE_STALE_SECONDS) * 1000;
+}
+
+export function isSsrEntryStale(entry: SsrCacheEntry, now = Date.now()): boolean {
+  return entry.expiresAt <= now;
 }
 
 function readCacheLimit(name: string, fallback: number): number {
@@ -97,7 +110,7 @@ function removeCachedSsrResponse(cacheKey: string): void {
 
 function sweepExpiredSsrResponses(now: number): void {
   for (const [cacheKey, cached] of ssrCache) {
-    if (cached.expiresAt <= now) {
+    if ((cached.staleUntil ?? cached.expiresAt) <= now) {
       removeCachedSsrResponse(cacheKey);
     }
   }

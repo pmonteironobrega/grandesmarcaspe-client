@@ -5,6 +5,7 @@ import {
   isApiProxyRoute,
   isServerRenderRoute,
   isSsrCacheRoute,
+  isSsrEntryStale,
   setCachedSsrResponse,
   shouldProxyToApi,
   type SsrCacheEntry,
@@ -124,6 +125,18 @@ describe('SSR response cache bounds', () => {
 
     expect(getCachedSsrResponse('/')).toBeUndefined();
     expect(getSsrCacheStats()).toEqual({ entries: 1, bytes: 5 });
+  });
+
+  it('keeps serving an expired page during the stale window, then drops it', () => {
+    const page = { ...entry('velha', Date.now() - 1), staleUntil: Date.now() + 60_000 };
+    setCachedSsrResponse('/r/a', page, limits);
+
+    expect(getCachedSsrResponse('/r/a')?.body.toString()).toBe('velha');
+    expect(isSsrEntryStale(page)).toBeTrue();
+    expect(isSsrEntryStale(entry('nova'))).toBeFalse();
+
+    page.staleUntil = Date.now() - 1;
+    expect(getCachedSsrResponse('/r/a')).toBeUndefined();
   });
 
   it('evicts the least recently used page when the entry cap is reached', () => {

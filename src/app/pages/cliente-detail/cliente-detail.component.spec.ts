@@ -9,7 +9,10 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 
 import { ClienteDetailComponent } from './cliente-detail.component';
+import { makeStateKey, TransferState } from '@angular/core';
 import { ClienteDetail } from '../../core/models/cliente-detail.model';
+import { ClienteListItem } from '../../core/models/cliente-list-item.model';
+import { PaginatedClientes } from '../../core/models/paginated-response.model';
 import { CatalogService } from '../../core/services/catalog.service';
 import { LocationStateService } from '../../core/services/location-state.service';
 
@@ -152,6 +155,38 @@ describe('ClienteDetailComponent UF do header', () => {
     const lugar = fixture.nativeElement.querySelector('h2');
     expect(lugar?.textContent?.trim()).toBe('Academias em Bairro Exemplo, Cidade Exemplo');
   });
+
+  it('lists the companies of the cidade first and asks for the UF only when they are few', () => {
+    const catalog = TestBed.inject(CatalogService);
+    const empresas = (from: number, count: number) =>
+      of({
+        data: Array.from({ length: count }, (_, index) => ({ id: from + index, slug: `e-${from + index}` })),
+      } as unknown as PaginatedClientes);
+    const listagem = spyOn(catalog, 'getClientesByLegacyPath');
+
+    listagem.and.returnValue(empresas(10, 8));
+    const cheia = TestBed.createComponent(ClienteDetailComponent).componentInstance;
+    cheia.ngOnInit();
+    expect(listagem).toHaveBeenCalledTimes(1);
+    expect(cheia.relacionados().map((item) => item.id)).toEqual([10, 11, 12, 13, 14, 15]);
+
+    listagem.calls.reset();
+    listagem.and.returnValues(empresas(10, 2), empresas(11, 9));
+    const vazia = TestBed.createComponent(ClienteDetailComponent).componentInstance;
+    vazia.ngOnInit();
+    expect(listagem).toHaveBeenCalledTimes(2);
+    expect(vazia.relacionados().map((item) => item.id)).toEqual([10, 11, 12, 13, 14, 15]);
+  });
+
+  it('reuses the related companies the server rendered', () => {
+    const listagem = spyOn(TestBed.inject(CatalogService), 'getClientesByLegacyPath').and.callThrough();
+    const item = { id: 99, slug: 'do-servidor' } as unknown as ClienteListItem;
+    TestBed.inject(TransferState).set(makeStateKey<ClienteListItem[]>('relacionados-1'), [item]);
+
+    const component = TestBed.createComponent(ClienteDetailComponent).componentInstance;
+    component.ngOnInit();
+
+    expect(component.relacionados()).toEqual([item]);
+    expect(listagem).not.toHaveBeenCalled();
+  });
 });
-
-

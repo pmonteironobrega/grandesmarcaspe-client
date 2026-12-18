@@ -2,11 +2,14 @@ import {
   Component,
   computed,
   inject,
+  makeStateKey,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   signal,
+  TransferState,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AvaliacaoService } from '../../core/services/avaliacao.service';
@@ -32,8 +35,8 @@ import { StarRatingInlineComponent } from '../../shared/components/star-rating-i
 import { ClienteMapaComponent } from '../../shared/components/cliente-mapa/cliente-mapa.component';
 import { AdSlotComponent } from '../../shared/components/ad-slot/ad-slot.component';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
-import { forkJoin, of, Subscription } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { of, Subscription } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import {
   buildClienteDefaultImagePath,
   buildClienteMarcaPath,
@@ -101,6 +104,8 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
   private routeTransition = inject(RouteTransitionService);
   private seo = inject(SeoService);
   private locationState = inject(LocationStateService);
+  private transferState = inject(TransferState);
+  private isServer = isPlatformServer(inject(PLATFORM_ID));
 
   cliente = signal<ClienteDetail | null>(null);
 
@@ -319,25 +324,47 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const stateKey = makeStateKey<ClienteListItem[]>(`relacionados-${detail.id}`);
+    const transferred = this.transferState.get(stateKey, null);
+    if (transferred) {
+      this.transferState.remove(stateKey);
+      this.relacionados.set(transferred);
+      return;
+    }
+
+    // Only the cards shown go to the browser, not the two full listings they come from.
     const fetchItems = (url: string) =>
-      this.catalogService.getClientesByLegacyPath(url).pipe(
+      this.catalogService.getClientesByLegacyPath(url, 1, { transferCache: false }).pipe(
         map((response) => response.data),
         catchError(() => of<ClienteListItem[]>([])),
       );
-
-    this.relacionadosSub = forkJoin([
-      cidade ? fetchItems(cidade.url) : of<ClienteListItem[]>([]),
-      fetchItems(uf.url),
-    ]).subscribe(([daCidade, daUf]) => {
-        const seen = new Set<number>([detail.id]);
-        const merged = [...daCidade, ...daUf].filter((item) => {
+    const pick = (items: ClienteListItem[]) => {
+      const seen = new Set<number>([detail.id]);
+      return items
+        .filter((item) => {
           if (seen.has(item.id) || item.slug === detail.slug) {
             return false;
           }
           seen.add(item.id);
           return true;
-        });
-        this.relacionados.set(merged.slice(0, RELACIONADOS_LIMIT));
+        })
+        .slice(0, RELACIONADOS_LIMIT);
+    };
+
+    const daCidade$ = cidade ? fetchItems(cidade.url) : of<ClienteListItem[]>([]);
+    this.relacionadosSub = daCidade$
+      .pipe(
+        switchMap((daCidade) =>
+          pick(daCidade).length >= RELACIONADOS_LIMIT
+            ? of(pick(daCidade))
+            : fetchItems(uf.url).pipe(map((daUf) => pick([...daCidade, ...daUf]))),
+        ),
+      )
+      .subscribe((items) => {
+        if (this.isServer) {
+          this.transferState.set(stateKey, items);
+        }
+        this.relacionados.set(items);
       });
   }
 

@@ -1,5 +1,5 @@
-import { afterNextRender, Component, computed, effect, inject, Injector, output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { afterNextRender, Component, computed, effect, inject, Injector, output, PLATFORM_ID, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CatalogService } from '../../../core/services/catalog.service';
 import { GeographyService } from '../../../core/services/geography.service';
 import { LocationStateService } from '../../../core/services/location-state.service';
@@ -32,6 +32,7 @@ export class BuscaAvancadaComponent {
   private geographyService = inject(GeographyService);
   private locationState = inject(LocationStateService);
   private injector = inject(Injector);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   categorias = signal<Categoria[]>([]);
   cidades = signal<Cidade[]>([]);
@@ -40,6 +41,7 @@ export class BuscaAvancadaComponent {
   selectedCidadeSlug = signal<string | null>(null);
   selectedBairroSlug = signal<string | null>(null);
   private batchUpdating = false;
+  private categoriasUf: string | null = null;
   filtersChange = output<void>();
   readonly formatCategoriaNome = capitalizeWords;
   readonly formatNome = capitalizeWords;
@@ -115,11 +117,19 @@ export class BuscaAvancadaComponent {
 
     effect((onCleanup) => {
       const uf = this.locationState.uf().toLowerCase();
+      // Up to 94 KB that only fills this autocomplete: kept out of the server HTML.
+      if (!this.isBrowser) {
+        return;
+      }
+      // Only a change of UF may drop the selection; the first load must keep the route's.
+      const ufChanged = this.categoriasUf !== null && this.categoriasUf !== uf;
+      this.categoriasUf = uf;
       const sub = this.catalogService.getCategorias(uf).subscribe({
         next: (data) => {
           this.categorias.set(data);
           const selected = this.selectedCategoriaSlug();
           if (
+            ufChanged &&
             selected &&
             !data.some((categoria) => categoria.slug === selected) &&
             !this.batchUpdating
