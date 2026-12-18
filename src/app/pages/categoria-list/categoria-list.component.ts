@@ -52,7 +52,6 @@ export class CategoriaListComponent implements OnInit {
 
   listagem = signal<PaginatedClientes | null>(null);
   heading = signal('');
-  lugarHeading = signal('');
   intro = signal('');
   loading = signal(true);
   error = signal(false);
@@ -95,7 +94,6 @@ export class CategoriaListComponent implements OnInit {
           }
           this.listagem.set(response);
           this.heading.set(seo.heading);
-          this.lugarHeading.set(seo.lugarHeading);
           this.intro.set(seo.intro);
           this.breadcrumb.set(this.buildBreadcrumb(response));
           this.loading.set(false);

@@ -110,6 +110,15 @@ describe('cliente SEO helpers', () => {
     }
   });
 
+  it('should omit an empty postal code', () => {
+    const base = buildDetail();
+    const address = (cep: string) =>
+      buildClienteSeoPayload(seoContext, buildDetail({ endereco: { ...base.endereco, cep } })).jsonLd[0]['address'];
+
+    expect(address('')).not.toEqual(jasmine.objectContaining({ postalCode: jasmine.anything() }));
+    expect(address('51020-000')).toEqual(jasmine.objectContaining({ postalCode: '51020-000' }));
+  });
+
   it('should build breadcrumb json-ld through categoria and cidade listings', () => {
     const [, breadcrumb] = buildClienteSeoPayload(seoContext, buildDetail()).jsonLd;
 

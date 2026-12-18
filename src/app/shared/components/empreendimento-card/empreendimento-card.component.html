@@ -25,7 +25,7 @@
         <span class="nota cl-lc ml-3">
           <strong class="pr-1">{{ cliente.avaliacao }}</strong>
           @if (totalAvaliacoes && totalAvaliacoes > 0) {
-            <small class="cl-lc">{{ totalAvaliacoes }} avaliação{{ totalAvaliacoes === 1 ? '' : 'ões' }}</small>
+            <small class="cl-lc">{{ totalAvaliacoes }} {{ totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}</small>
           }
         </span>
       }

@@ -125,6 +125,16 @@ describe('ClienteDetailComponent UF do header', () => {
     localStorage.removeItem('gmpe-uf');
   });
 
+  it('only shows the CEP label when there is a CEP', () => {
+    const component = TestBed.createComponent(ClienteDetailComponent).componentInstance;
+    const format = (cep: string | null) =>
+      component.formatEndereco({ ...detail, endereco: { ...endereco, cep } } as unknown as ClienteDetail);
+
+    expect(format(null)).not.toContain('CEP');
+    expect(format('')).not.toContain('CEP');
+    expect(format('50000-000')).toContain('CEP: 50000-000');
+  });
+
   it('switches the header UF to the establishment UF', () => {
     const locationState = TestBed.inject(LocationStateService);
     expect(locationState.uf()).toBe('PE');

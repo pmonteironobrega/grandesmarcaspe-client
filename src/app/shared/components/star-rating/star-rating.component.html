@@ -6,7 +6,7 @@
         class="star-btn"
         [class.star-btn--filled]="star <= displayValue()"
         [disabled]="!isInteractive()"
-        [attr.aria-label]="'Avaliar com ' + star + ' estrelas'"
+        [attr.aria-label]="'Avaliar com ' + star + (star === 1 ? ' estrela' : ' estrelas')"
         (click)="onStarClick(star)"
         (mouseenter)="onStarHover(star)"
         (mouseleave)="onStarLeave()"
@@ -22,7 +22,7 @@
         <strong>{{ media() }}</strong>
       }
       @if (total() > 0) {
-        <small class="cl-cz ml-1">{{ total() }} avaliação{{ total() === 1 ? '' : 'ões' }}</small>
+        <small class="cl-cz ml-1">{{ total() }} {{ total() === 1 ? 'avaliação' : 'avaliações' }}</small>
       }
     </span>
   } @else if (isInteractive()) {

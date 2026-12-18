@@ -223,9 +223,11 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
 
     const complemento = end.complemento ? ` - ${end.complemento}` : '';
 
+    const cep = end.cep?.trim() ? ` CEP: ${end.cep.trim()}` : '';
+
     const local = [bairro, `${cidade}/${uf}`].filter(Boolean).join(' - ');
 
-    return `${end.logradouro}, ${end.numero}${complemento} - ${local} CEP: ${end.cep}`;
+    return `${end.logradouro}, ${end.numero}${complemento} - ${local}${cep}`;
 
   }
 

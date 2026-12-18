@@ -1,32 +1,27 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
+/** Share menu for the current page. Only networks that accept a shared URL. */
 @Component({
   selector: 'app-share',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './share.component.html',
   styleUrl: './share.component.scss',
 })
 export class ShareComponent {
-  @Input() config: unknown;
-  redes = [
-    { name: 'Facebook', url: 'facebook.com.br', icon: 'facebook.svg' },
-    { name: 'Instagram', url: 'instagram.com.br', icon: 'instagram.svg' },
-    { name: 'WhatsApp', url: 'whatsapp.com.br', icon: 'whatsapp.svg' },
-    { name: 'Twitter', url: 'twitter.com', icon: 'twitter.svg' },
-    { name: 'Youtube', url: 'youtube.com.br', icon: 'youtube.svg' },
-  ];
+  private readonly router = inject(Router);
 
-  isHide = true;
+  readonly aberto = signal(false);
+  readonly redes = this.buildRedes();
 
-  showIcons() {
-    this.isHide = !this.isHide;
-
-    if (!this.isHide) {
-      setTimeout(() => {
-        this.isHide = true;
-      }, 5000);
-    }
+  private buildRedes(): { name: string; url: string; icon: string }[] {
+    const path = this.router.url.split(/[?#]/)[0];
+    const url = encodeURIComponent(`${environment.siteUrl.replace(/\/$/, '')}${path}`);
+    return [
+      { name: 'Facebook', url: `https://www.facebook.com/sharer/sharer.php?u=${url}`, icon: 'facebook.svg' },
+      { name: 'WhatsApp', url: `https://wa.me/?text=${url}`, icon: 'whatsapp.svg' },
+      { name: 'Twitter', url: `https://twitter.com/intent/tweet?url=${url}`, icon: 'twitter.svg' },
+    ];
   }
 }

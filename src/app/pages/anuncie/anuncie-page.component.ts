@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { buildContatoCorpo, buildContatoMailto, CONTATO_EMAIL } from '../../core/utils/contato-email';
+import { SeoService } from '../../core/services/seo.service';
+import { environment } from '../../../environments/environment';
 import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcrumb.component';
 import { CategoriasPopularesComponent } from '../../shared/components/categorias-populares/categorias-populares.component';
 
@@ -21,6 +23,15 @@ export class AnunciePageComponent {
       router: '/anuncie',
     },
   ];
+
+  constructor() {
+    inject(SeoService).apply({
+      title: 'Anuncie seu negócio | GrandesMarcasPE',
+      description:
+        'Anuncie sua empresa no GrandesMarcasPE.com.br. Envie nome, categoria, endereço e telefones e apareça para quem procura produtos e serviços na sua cidade.',
+      canonicalUrl: `${environment.siteUrl.replace(/\/$/, '')}/anuncie`,
+    });
+  }
   readonly contatoEmail = CONTATO_EMAIL;
   readonly dados = {
     nomeFantasia: '',
