@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { buildContatoCorpo, buildContatoMailto, CONTATO_EMAIL } from '../../core/utils/contato-email';
+import { SeoService } from '../../core/services/seo.service';
+import { environment } from '../../../environments/environment';
 import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcrumb.component';
 import { AnuncieBannerComponent } from '../../shared/components/anuncie-banner/anuncie-banner.component';
 import { CategoriasPopularesComponent } from '../../shared/components/categorias-populares/categorias-populares.component';
@@ -22,6 +24,15 @@ export class FaleConoscoPageComponent {
       router: '/fale-conosco',
     },
   ];
+
+  constructor() {
+    inject(SeoService).apply({
+      title: 'Fale Conosco | GrandesMarcasPE',
+      description:
+        'Fale com o GrandesMarcasPE.com.br: tire dúvidas, envie sugestões ou peça a correção ou a remoção dos dados de uma empresa.',
+      canonicalUrl: `${environment.siteUrl.replace(/\/$/, '')}/fale-conosco`,
+    });
+  }
   readonly contatoEmail = CONTATO_EMAIL;
   readonly assuntos = [
     'Dúvida ou sugestão',

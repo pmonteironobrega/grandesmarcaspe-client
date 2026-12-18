@@ -8,6 +8,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 
 import { CategoriaListComponent } from './categoria-list.component';
+import { GoogleTagsService } from '../../core/services/google-tags.service';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
 import { LocationStateService } from '../../core/services/location-state.service';
 import { environment } from '../../../environments/environment';
@@ -166,6 +167,8 @@ describe('CategoriaListComponent', () => {
     const previousSite = environment.siteUrl;
     environment.adsenseClient = 'ca-pub-test';
     environment.siteUrl = 'https://www.grandesmarcaspe.com.br';
+    // Without this the test downloads the real AdSense script, whose errors hit other tests.
+    spyOn(TestBed.inject(GoogleTagsService), 'scheduleAd');
     spyOnProperty(TestBed.inject(PlatformLocation), 'hostname', 'get').and.returnValue(
       'www.grandesmarcaspe.com.br',
     );

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { GoogleTagsService } from '../../core/services/google-tags.service';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
 import { environment } from '../../../environments/environment';
 import { HomeComponent } from './home.component';
@@ -31,6 +32,8 @@ describe('HomeComponent', () => {
     const previousSite = environment.siteUrl;
     environment.adsenseClient = 'ca-pub-test';
     environment.siteUrl = 'https://www.grandesmarcaspe.com.br';
+    // Without this the test downloads the real AdSense script, whose errors hit other tests.
+    spyOn(TestBed.inject(GoogleTagsService), 'scheduleAd');
     spyOnProperty(TestBed.inject(PlatformLocation), 'hostname', 'get').and.returnValue(
       'www.grandesmarcaspe.com.br',
     );

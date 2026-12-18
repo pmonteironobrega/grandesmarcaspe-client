@@ -8,8 +8,6 @@ const META_DESCRIPTION_MAX = 160;
 
 export interface ListagemSeoPayload {
   heading: string;
-  /** Standalone H2: `Categoria em Bairro, Cidade`. Empty when the listing has no cidade. */
-  lugarHeading: string;
   /** Visible sentence under the H1. The meta description is this text, truncated. */
   intro: string;
   title: string;
@@ -37,7 +35,6 @@ export function buildListagemSeoPayload(
   const names = resolveNames(listagem);
   const location = buildLocation(names);
   const heading = `${names.categoria} em ${location}`;
-  const lugarHeading = buildLugarHeading(names);
   const pageSuffix = meta.page >= 2 ? ` - Página ${meta.page}` : '';
   const canonicalUrl = `${base}${buildListUrlFromFilters(meta.filters, meta.page)}`;
 
@@ -46,7 +43,6 @@ export function buildListagemSeoPayload(
 
   return {
     heading,
-    lugarHeading,
     intro,
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
     description: truncate(intro),
@@ -80,17 +76,6 @@ function resolveNames(listagem: PaginatedClientes): ListagemNames {
     uf: (filters.uf ?? '').toUpperCase(),
     ufNome: capitalizeWords(endereco?.uf?.nome ?? ''),
   };
-}
-
-/** `Categoria em Bairro, Cidade` / `Categoria em Cidade`. */
-function buildLugarHeading(names: ListagemNames): string {
-  if (!names.cidade) {
-    return '';
-  }
-  if (names.bairro) {
-    return `${names.categoria} em ${names.bairro}, ${names.cidade}`;
-  }
-  return `${names.categoria} em ${names.cidade}`;
 }
 
 function buildLocation(names: ListagemNames): string {

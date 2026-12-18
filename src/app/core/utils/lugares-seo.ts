@@ -63,7 +63,6 @@ export function buildLugaresSeoPayload(
 
   return {
     heading,
-    lugarHeading: '',
     intro,
     title: `${heading}${pageSuffix} | ${SITE_TITLE_BRAND}`,
     description: truncate(intro),

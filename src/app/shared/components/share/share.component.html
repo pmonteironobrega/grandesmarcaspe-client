@@ -1,11 +1,22 @@
 <div class="share-icon">
-  <img src="/img/share.svg" alt="" width="41" height="41" (click)="showIcons()">
+  <button
+    type="button"
+    class="share-toggle"
+    aria-label="Compartilhar"
+    aria-controls="share-icons"
+    [attr.aria-expanded]="aberto()"
+    (click)="aberto.set(!aberto())"
+  >
+    <img src="/img/share.svg" alt="" width="41" height="41">
+  </button>
 
-  <div class="share-icons" [hidden]="isHide">
-    <div *ngFor="let social of redes" class="icon-social">
-      <a href="">
-        <img src="/img/social/{{social.icon}}" alt="" width="41" height="41" class="mr-2">
-      </a>
-    </div>
+  <div class="share-icons" id="share-icons" [hidden]="!aberto()">
+    @for (social of redes; track social.name) {
+      <div class="icon-social">
+        <a [href]="social.url" target="_blank" rel="noopener noreferrer nofollow">
+          <img [src]="'/img/social/' + social.icon" [alt]="'Compartilhar no ' + social.name" width="41" height="41" class="mr-2">
+        </a>
+      </div>
+    }
   </div>
 </div>

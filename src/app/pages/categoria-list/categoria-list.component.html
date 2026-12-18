@@ -42,13 +42,7 @@
 
           <h1 class="h2 font-weight-bold cl-bc">{{ heading() }}</h1>
 
-          @if (lugarHeading()) {
-            <h2 class="h4 font-weight-bold cl-bc mt-2 mb-2">{{ lugarHeading() }}</h2>
-          }
-
-          <p class="cl-cz mb-2">{{ intro() }}</p>
-
-          <p class="cl-cz">{{ result.meta.total }} resultados</p>
+          <p class="cl-cz">{{ intro() }}</p>
 
         </div>
 
@@ -71,7 +65,7 @@
 
           <div class="col-sm-4 col-xs-12">
 
-            <app-empreendimento [cliente]="cliente" [headingLevel]="lugarHeading() ? 'h3' : 'h2'"></app-empreendimento>
+            <app-empreendimento [cliente]="cliente"></app-empreendimento>
 
           </div>
 

@@ -187,7 +187,7 @@ function buildClienteLocalBusinessJsonLd(
       streetAddress,
       addressLocality: capitalizeWords(endereco.cidade?.nome ?? ''),
       addressRegion: (endereco.uf?.sigla ?? '').toUpperCase(),
-      postalCode: endereco.cep,
+      ...(endereco.cep?.trim() ? { postalCode: endereco.cep.trim() } : {}),
       addressCountry: 'BR',
     },
   };
