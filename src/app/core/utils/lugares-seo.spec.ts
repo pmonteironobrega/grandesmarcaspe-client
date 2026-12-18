@@ -51,6 +51,8 @@ describe('buildLugaresSeoPayload', () => {
     const geografia = { ...lugares().meta.geografia, bairro: null };
     const city = buildLugaresSeoPayload('https://site.example', lugares({ geografia }));
     expect(city.robots).toBe('index, follow');
+    const few = buildLugaresSeoPayload('https://site.example', lugares({ geografia, total: 3, totalPages: 1 }));
+    expect(few.robots).toBe('noindex, follow');
     const empty = buildLugaresSeoPayload('https://site.example', lugares({ geografia, total: 0, totalPages: 0 }));
     expect(empty.robots).toBe('noindex, follow');
   });

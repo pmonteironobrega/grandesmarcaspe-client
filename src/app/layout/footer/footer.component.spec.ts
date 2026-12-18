@@ -20,4 +20,11 @@ describe('FooterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('only links to pages that exist', () => {
+    const paths = ['/', '/sobre', '/anuncie', '/termos-privacidade', '/fale-conosco'];
+    const links = [...fixture.nativeElement.querySelectorAll('a')].map((a: Element) => a.getAttribute('href'));
+
+    expect(links).toEqual(paths);
+  });
 });
