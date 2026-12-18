@@ -92,13 +92,13 @@
         </div>
       }
 
-      @if (!result.meta.groupedByCategoria) {
+      @if (searchParams(); as params) {
         @if (result.meta.totalPages > 1) {
           <nav class="mt-5" aria-label="Paginação">
             <ul class="pagination justify-content-center">
               @if (result.meta.page > 1) {
                 <li class="page-item">
-                  @let prevRoute = buildBuscaRoute(result.meta.filters, result.meta.page - 1);
+                  @let prevRoute = buildBuscaRoute(params, result.meta.page - 1);
                   <a
                     class="page-link"
                     [routerLink]="prevRoute.commands"
@@ -113,7 +113,7 @@
                     <span class="page-link">{{ page }}</span>
                   </li>
                 } @else {
-                  @let pageRoute = buildBuscaRoute(result.meta.filters, page);
+                  @let pageRoute = buildBuscaRoute(params, page);
                   <li class="page-item">
                     <a
                       class="page-link"
@@ -126,7 +126,7 @@
 
               @if (result.meta.page < result.meta.totalPages) {
                 <li class="page-item">
-                  @let nextRoute = buildBuscaRoute(result.meta.filters, result.meta.page + 1);
+                  @let nextRoute = buildBuscaRoute(params, result.meta.page + 1);
                   <a
                     class="page-link"
                     [routerLink]="nextRoute.commands"

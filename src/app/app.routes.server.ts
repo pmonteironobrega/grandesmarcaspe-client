@@ -36,10 +36,12 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'login',
     renderMode: RenderMode.Client,
+    headers: { 'X-Robots-Tag': 'noindex, follow' },
   },
   {
     path: 'cadastro',
     renderMode: RenderMode.Client,
+    headers: { 'X-Robots-Tag': 'noindex, follow' },
   },
   {
     path: 'auth/callback',

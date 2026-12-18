@@ -74,12 +74,14 @@ describe('SeoService', () => {
     expect(TestBed.inject(Title).getTitle()).toBe(DEFAULT_PAGE_TITLE);
   });
 
-  it('should noindex search and account pages', () => {
-    service.resetForUrl('/busca?q=padaria&uf=pe');
+  for (const url of ['/busca?q=padaria&uf=pe', '/login?returnUrl=/', '/cadastro']) {
+    it(`should noindex ${url}`, () => {
+      service.resetForUrl(url);
 
-    expect(robots()).toBe('noindex, follow');
-    expect(canonical()).toBeNull();
-  });
+      expect(robots()).toBe('noindex, follow');
+      expect(canonical()).toBeNull();
+    });
+  }
 
   it('should 301 to the listing that exists', () => {
     const headers = new Headers();

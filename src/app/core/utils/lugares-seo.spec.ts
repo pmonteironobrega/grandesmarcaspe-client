@@ -28,7 +28,7 @@ describe('buildLugaresSeoPayload', () => {
     expect(seo.heading).toBe('Estabelecimentos em Bairro Exemplo, Cidade Exemplo - PE');
     expect(seo.title).toContain('Estabelecimentos em Bairro Exemplo, Cidade Exemplo - PE |');
     expect(seo.canonicalUrl).toBe('https://site.example/r/lugares/cidade-exemplo/bairro-exemplo/pe');
-    expect(seo.robots).toBe('index, follow');
+    expect(seo.robots).toBe('noindex, follow');
     expect(seo.intro).toContain('30 estabelecimentos em Bairro Exemplo, Cidade Exemplo - PE');
     expect(seo.description).toContain('Academias, Padarias');
 
@@ -40,12 +40,18 @@ describe('buildLugaresSeoPayload', () => {
     ]);
   });
 
-  it('keeps page in canonical query and noindexes empty listings', () => {
+  it('keeps page in canonical query and noindexes paginated bairro listings', () => {
     const paged = buildLugaresSeoPayload('https://site.example', lugares({ page: 2 }));
     expect(paged.canonicalUrl).toBe('https://site.example/r/lugares/cidade-exemplo/bairro-exemplo/pe?page=2');
     expect(paged.title).toContain(' - Página 2 |');
+    expect(paged.robots).toBe('noindex, follow');
+  });
 
-    const empty = buildLugaresSeoPayload('https://site.example', lugares({ total: 0, totalPages: 0 }));
+  it('only indexes city listings with results', () => {
+    const geografia = { ...lugares().meta.geografia, bairro: null };
+    const city = buildLugaresSeoPayload('https://site.example', lugares({ geografia }));
+    expect(city.robots).toBe('index, follow');
+    const empty = buildLugaresSeoPayload('https://site.example', lugares({ geografia, total: 0, totalPages: 0 }));
     expect(empty.robots).toBe('noindex, follow');
   });
 
