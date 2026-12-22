@@ -89,12 +89,12 @@ No browser, JSON usa paths relativos (proxy SSR / nginx).
 | Grupo | Endpoints | Resposta |
 |-------|-----------|----------|
 | Categorias | `GET /categorias`, `GET /categorias?comClientes=true&uf=` (só com clientes ativos na UF), `GET /categorias/slug/:slug`, `GET /categorias/:id` | `CategoriaResponse` |
-| Listagem legada | `GET /c/:categoriaSlug/:a[/:b[/:c[/:d[/:e]]]]` | `PaginatedClientesResponse` (15/página) |
-| Destaques home | `GET /catalog/destaques?uf=&limit=` | `ClienteListItemResponse[]` (com imagem → categorias populares → acessos → plano) |
+| Listagem legada | `GET /c/:categoriaSlug/:a[/:b[/:c[/:d[/:e]]]]` | `PaginatedClientesResponse` (15/página; foto cadastrada → plano → avaliação externa → nome) |
+| Destaques home | `GET /catalog/destaques?uf=&limit=` | `ClienteListItemResponse[]` (foto cadastrada → categorias populares → acessos → plano) |
 | Categorias populares | `GET /catalog/categorias-populares?uf=&limit=` | `CategoriaResponse[]` (só categorias com clientes na UF) |
 | Geography | `GET /geography/uf`, `GET /geography/uf/:uf/cidades?comClientes=&categoria=`, `GET /geography/cidades/:slug/bairros?uf=&comClientes=&categoria=` | `UfResponse`, `CidadeResponse`, `BairroResponse` |
 | Detalhe legado | `GET /r/:clienteSlug/:cidadeSlug/:bairroSlug/:uf` | `ClienteDetailResponse` |
-| Busca textual | `GET /busca?q=&uf=&categoria=&cidade=&bairro=&page=` | `PaginatedBuscaResponse` (15/página) |
+| Busca textual | `GET /busca?q=&uf=&categoria=&cidade=&bairro=&page=` | `PaginatedBuscaResponse` (15/página; foto cadastrada → plano → avaliação externa → nome) |
 
 Campos pesquisados em `/busca`: `nome`, `slogan`, `descricao`, `subdescricao`, `categoria.nome`, `tags.nome`, `cidade.nome`, `bairro.nome`, `logradouro` — comparação **sem acentos** (ex.: `São José` = `sao jose`).
 
