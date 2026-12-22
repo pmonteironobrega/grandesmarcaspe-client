@@ -124,7 +124,7 @@ export class StarRatingInlineComponent {
   private loadResumo(clienteId: number): void {
     this.avaliacaoService.getResumo(clienteId).subscribe({
       next: (resumo) => {
-        this.media.set(resumo.total > 0 ? resumo.media : this.fallbackNota());
+        this.media.set(resumo.media);
         this.total.set(resumo.total);
         this.resumoChange.emit(resumo);
       },

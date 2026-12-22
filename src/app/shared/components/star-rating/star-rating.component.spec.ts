@@ -11,4 +11,16 @@ describe('StarRatingComponent', () => {
       expect(fixture.nativeElement.querySelector('.rating-meta').textContent.trim()).toBe(label);
     });
   }
+
+  it('fills stars from the rounded public rating', () => {
+    const fixture = TestBed.createComponent(StarRatingComponent);
+    fixture.componentRef.setInput('media', 3.8);
+    fixture.componentRef.setInput('total', 1);
+    fixture.componentRef.setInput('readonly', true);
+    fixture.detectChanges();
+
+    const filled = fixture.nativeElement.querySelectorAll('.star-btn--filled');
+    expect(filled.length).toBe(4);
+    expect(fixture.nativeElement.querySelector('.rating-meta').textContent).toContain('3.8');
+  });
 });

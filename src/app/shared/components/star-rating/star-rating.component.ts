@@ -35,7 +35,7 @@ export class StarRatingComponent {
       return hover;
     }
 
-    return this.media();
+    return Math.round(this.media());
   }
 
   onStarClick(nota: number): void {
