@@ -44,6 +44,7 @@ import {
 export class StarRatingInlineComponent {
   clienteId = input.required<number>();
   fallbackNota = input(0);
+  fallbackTotal = input(0);
 
   resumoChange = output<AvaliacaoResumo | null>();
 
@@ -61,11 +62,13 @@ export class StarRatingInlineComponent {
     effect(() => {
       const id = this.clienteId();
       const nota = this.fallbackNota();
+      const total = this.fallbackTotal();
       if (!id) {
         return;
       }
       this.syncUserRating(id);
       this.media.set(nota);
+      this.total.set(total);
       if (this.isBrowser) {
         this.loadResumo(id);
       }

@@ -93,6 +93,18 @@ describe('cliente SEO helpers', () => {
     });
   });
 
+  it('should publish the public rating value shown on the page', () => {
+    const [business] = buildClienteSeoPayload(seoContext, buildDetail(), 1, 3.8).jsonLd;
+
+    expect(business['aggregateRating']).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 3.8,
+      ratingCount: 1,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+
   it('should include geo coordinates when precision is at street level or better', () => {
     const base = buildDetail();
     const detail = buildDetail({ endereco: { ...base.endereco, geoPrecisao: 'endereco' } });
