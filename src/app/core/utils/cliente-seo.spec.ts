@@ -70,7 +70,7 @@ describe('cliente SEO helpers', () => {
     const payload = buildClienteSeoPayload(seoContext, buildDetail());
 
     expect(payload.title).toBe(
-      `Academia Corpo e Energia - Boa Viagem, Recife - PE | Academias | ${SITE_TITLE_BRAND}`,
+      `Academia Corpo e Energia - Boa Viagem, Recife - PE | ${SITE_TITLE_BRAND}`,
     );
     expect(payload.canonicalUrl).toContain('/r/academia-corpo-e-energia/recife/boa-viagem/pe');
     expect(payload.imageUrl).toContain('/clientes/1/marca.jpg');

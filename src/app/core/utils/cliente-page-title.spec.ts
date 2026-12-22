@@ -37,9 +37,9 @@ function buildDetail(overrides: Partial<ClienteDetail> = {}): ClienteDetail {
 }
 
 describe('buildClientePageTitle', () => {
-  it('should follow Nome - Bairro, Cidade - UF | Categoria | brand', () => {
+  it('should follow Nome - Bairro, Cidade - UF | brand', () => {
     expect(buildClientePageTitle(buildDetail())).toBe(
-      `Academia Corpo e Energia - Boa Viagem, Recife - PE | Academias | ${SITE_TITLE_BRAND}`,
+      `Academia Corpo e Energia - Boa Viagem, Recife - PE | ${SITE_TITLE_BRAND}`,
     );
   });
 
@@ -60,11 +60,11 @@ describe('buildClientePageTitle', () => {
     });
 
     expect(buildClientePageTitle(detail)).toBe(
-      `Academia Corpo e Energia - Recife - PE | Academias | ${SITE_TITLE_BRAND}`,
+      `Academia Corpo e Energia - Recife - PE | ${SITE_TITLE_BRAND}`,
     );
   });
 
-  it('should omit categoria when absent', () => {
+  it('should keep the same title when categoria is absent', () => {
     expect(buildClientePageTitle(buildDetail({ categoria: null }))).toBe(
       `Academia Corpo e Energia - Boa Viagem, Recife - PE | ${SITE_TITLE_BRAND}`,
     );
