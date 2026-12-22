@@ -51,6 +51,7 @@ export function buildClienteSeoPayload(
   context: ClienteSeoContext,
   detail: ClienteDetail,
   ratingCount?: number | null,
+  ratingValue?: number | null,
 ): ClienteSeoPayload {
   const title = buildClientePageTitle(detail);
   const description = buildClienteMetaDescription(detail);
@@ -73,6 +74,7 @@ export function buildClienteSeoPayload(
           imageUrl,
         },
         ratingCount,
+        ratingValue,
       ),
       buildClienteBreadcrumbJsonLd(context.siteUrl, detail, canonicalUrl),
     ],
@@ -168,6 +170,7 @@ function buildClienteLocalBusinessJsonLd(
   detail: ClienteDetail,
   seo: Pick<ClienteSeoPayload, 'title' | 'description' | 'canonicalUrl' | 'imageUrl'>,
   ratingCount?: number | null,
+  ratingValue?: number | null,
 ): Record<string, unknown> {
   const endereco = detail.endereco;
   const streetAddress = [endereco.logradouro, endereco.numero]
@@ -214,7 +217,7 @@ function buildClienteLocalBusinessJsonLd(
     schema['sameAs'] = [detail.site];
   }
 
-  const aggregateRating = buildAggregateRating(detail, ratingCount);
+  const aggregateRating = buildAggregateRating(detail, ratingCount, ratingValue);
   if (aggregateRating) {
     schema['aggregateRating'] = aggregateRating;
   }
@@ -234,14 +237,16 @@ function buildClienteLocalBusinessJsonLd(
 function buildAggregateRating(
   detail: ClienteDetail,
   ratingCount?: number | null,
+  ratingValue?: number | null,
 ): Record<string, unknown> | null {
-  if (!ratingCount || ratingCount <= 0 || detail.avaliacao <= 0) {
+  const value = ratingValue && ratingValue > 0 ? ratingValue : detail.avaliacao;
+  if (!ratingCount || ratingCount <= 0 || value <= 0) {
     return null;
   }
 
   return {
     '@type': 'AggregateRating',
-    ratingValue: detail.avaliacao,
+    ratingValue: value,
     ratingCount,
     bestRating: 5,
     worstRating: 1,

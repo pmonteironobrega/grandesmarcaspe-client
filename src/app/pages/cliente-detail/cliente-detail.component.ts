@@ -19,6 +19,7 @@ import { LocationStateService } from '../../core/services/location-state.service
 import { buildClienteSeoPayload } from '../../core/utils/cliente-seo';
 import { RouteTransitionService } from '../../core/services/route-transition.service';
 import { ClienteDetail } from '../../core/models/cliente-detail.model';
+import { AvaliacaoResumo } from '../../core/models/avaliacao.model';
 import { ClienteListItem } from '../../core/models/cliente-list-item.model';
 import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcrumb.component';
 import { CategoriasPopularesComponent } from '../../shared/components/categorias-populares/categorias-populares.component';
@@ -109,6 +110,12 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
 
   cliente = signal<ClienteDetail | null>(null);
 
+  ratingResumo = signal<AvaliacaoResumo | null>(null);
+
+  readonly ratingMedia = computed(() => this.ratingResumo()?.media ?? this.cliente()?.avaliacao ?? 0);
+
+  readonly ratingTotal = computed(() => this.ratingResumo()?.total ?? 0);
+
   relacionados = signal<ClienteListItem[]>([]);
 
   loading = signal(true);
@@ -165,6 +172,7 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
 
       this.error.set(false);
       this.relacionados.set([]);
+      this.ratingResumo.set(null);
 
 
 
@@ -177,18 +185,7 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
           if (ufSigla) {
             this.locationState.setUf(ufSigla);
           }
-          this.ratingSub?.unsubscribe();
-          this.ratingSub = this.avaliacaoService.getResumo(detail.id).pipe(
-            catchError(() => of(null)),
-          ).subscribe((resumo) => {
-            this.seo.apply(
-              buildClienteSeoPayload(
-                { siteUrl: environment.siteUrl, assetsBaseUrl: environment.assetsBaseUrl },
-                detail,
-                resumo?.total ?? null,
-              ),
-            );
-          });
+          this.loadRatingResumo(detail);
           this.seo.setLcpImage(this.galeriaSlides()[0]?.url ?? null);
 
           this.breadcrumb.set(this.buildBreadcrumb(detail));
@@ -314,6 +311,38 @@ export class ClienteDetailComponent implements OnInit, OnDestroy {
   }
 
 
+
+  private loadRatingResumo(detail: ClienteDetail): void {
+    this.ratingSub?.unsubscribe();
+    const stateKey = makeStateKey<AvaliacaoResumo | null>(`avaliacao-resumo-${detail.id}`);
+    if (this.transferState.hasKey(stateKey)) {
+      const transferred = this.transferState.get(stateKey, null);
+      this.transferState.remove(stateKey);
+      this.applyRatingResumo(detail, transferred);
+      return;
+    }
+
+    this.ratingSub = this.avaliacaoService.getResumo(detail.id).pipe(
+      catchError(() => of(null)),
+    ).subscribe((resumo) => {
+      if (this.isServer) {
+        this.transferState.set(stateKey, resumo);
+      }
+      this.applyRatingResumo(detail, resumo);
+    });
+  }
+
+  private applyRatingResumo(detail: ClienteDetail, resumo: AvaliacaoResumo | null): void {
+    this.ratingResumo.set(resumo);
+    this.seo.apply(
+      buildClienteSeoPayload(
+        { siteUrl: environment.siteUrl, assetsBaseUrl: environment.assetsBaseUrl },
+        detail,
+        resumo?.total ?? null,
+        resumo?.media ?? null,
+      ),
+    );
+  }
 
   /** Same categoria in the same cidade first, topped up with the rest of the UF. */
   private loadRelacionados(detail: ClienteDetail): void {

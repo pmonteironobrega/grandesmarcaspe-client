@@ -43,7 +43,8 @@
           <app-star-rating-inline
             class="d-inline-block align-middle"
             [clienteId]="detail.id"
-            [fallbackNota]="detail.avaliacao"
+            [fallbackNota]="ratingMedia()"
+            [fallbackTotal]="ratingTotal()"
           />
 
           @if (detail.categoria) {

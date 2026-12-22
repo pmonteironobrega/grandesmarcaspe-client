@@ -70,7 +70,7 @@ describe('cliente SEO helpers', () => {
     const payload = buildClienteSeoPayload(seoContext, buildDetail());
 
     expect(payload.title).toBe(
-      `Academia Corpo e Energia - Boa Viagem, Recife - PE | Academias | ${SITE_TITLE_BRAND}`,
+      `Academia Corpo e Energia - Boa Viagem, Recife - PE | ${SITE_TITLE_BRAND}`,
     );
     expect(payload.canonicalUrl).toContain('/r/academia-corpo-e-energia/recife/boa-viagem/pe');
     expect(payload.imageUrl).toContain('/clientes/1/marca.jpg');
@@ -88,6 +88,18 @@ describe('cliente SEO helpers', () => {
       '@type': 'AggregateRating',
       ratingValue: 4,
       ratingCount: 12,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+
+  it('should publish the public rating value shown on the page', () => {
+    const [business] = buildClienteSeoPayload(seoContext, buildDetail(), 1, 3.8).jsonLd;
+
+    expect(business['aggregateRating']).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 3.8,
+      ratingCount: 1,
       bestRating: 5,
       worstRating: 1,
     });

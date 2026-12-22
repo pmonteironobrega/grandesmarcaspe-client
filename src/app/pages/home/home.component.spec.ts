@@ -3,8 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { makeStateKey, TransferState } from '@angular/core';
 import { GoogleTagsService } from '../../core/services/google-tags.service';
 import { ADSENSE_SLOTS } from '../../core/constants/adsense';
+import { CatalogService } from '../../core/services/catalog.service';
+import { ClienteListItem } from '../../core/models/cliente-list-item.model';
 import { environment } from '../../../environments/environment';
 import { HomeComponent } from './home.component';
 
@@ -90,5 +93,33 @@ describe('HomeComponent', () => {
       environment.siteUrl = previousSite;
       http.match(() => true).forEach((request) => request.flush([]));
     }
+  });
+
+  it('reuses the highlights the server rendered, so the first client view keeps the ad slots', () => {
+    const destaques = spyOn(TestBed.inject(CatalogService), 'getDestaques').and.callThrough();
+    const item = {
+      id: 99,
+      slug: 'do-servidor',
+      nome: 'Do Servidor',
+      slogan: null,
+      avaliacao: 0,
+      categoria: { id: 1, nome: 'Academias', slug: 'academias' },
+      plano: null,
+      endereco: null,
+      imagemPrincipal: null,
+    } as unknown as ClienteListItem;
+    TestBed.inject(TransferState).set(makeStateKey<ClienteListItem[]>('home-destaques'), [item]);
+
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.loading()).toBeFalse();
+    expect(fixture.componentInstance.clientes()).toEqual([item]);
+    expect(destaques).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Do Servidor');
+
+    TestBed.inject(HttpTestingController)
+      .match((request) => request.url.startsWith('/catalog/categorias-populares'))
+      .forEach((request) => request.flush([]));
   });
 });
