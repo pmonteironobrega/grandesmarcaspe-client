@@ -62,6 +62,9 @@ export class GoogleTagsService {
       return;
     }
     this.adsenseLoaded = true;
+    if (this.document.querySelector('script[src*="pagead/js/adsbygoogle.js"]')) {
+      return;
+    }
     this.ngZone.runOutsideAngular(() =>
       this.appendScript(
         `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(environment.adsenseClient)}`,
